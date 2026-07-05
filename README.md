@@ -47,12 +47,10 @@ src/
 │   ├── ParticleNetwork.tsx # Interactive particle system with theme colors
 │   ├── ThemeToggle.tsx     # Dark mode toggle
 │   ├── AboutSection.tsx
-│   ├── SkillsSection.tsx
 │   ├── ProjectsSection.tsx
 │   ├── ExperienceSection.tsx
 │   ├── EducationSection.tsx
 │   ├── AwardsSection.tsx
-│   ├── SoftSkillsSection.tsx
 │   ├── ContactSection.tsx
 │   ├── Navigation.tsx
 │   └── Footer.tsx
@@ -182,7 +180,6 @@ VITE_FORMSPREE_ENDPOINT=your_formspree_endpoint
 
 ### Code Style
 - Uses ESLint for code quality
-- Prettier for consistent formatting
 - TypeScript for type safety
 
 ### Component Structure
@@ -206,8 +203,6 @@ VITE_FORMSPREE_ENDPOINT=your_formspree_endpoint
 
 ## 📚 Additional Documentation
 
-- **[Implementation Summary](IMPLEMENTATION_SUMMARY.md)**: Detailed breakdown of all new features
-- **[Quick Reference](QUICK_REFERENCE.md)**: Customization guide and troubleshooting
 - **[Customization Guide](CUSTOMIZATION_GUIDE.md)**: How to modify website style and content
 
 ## 🎯 Feature Highlights
