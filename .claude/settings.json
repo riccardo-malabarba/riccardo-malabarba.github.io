@@ -6,7 +6,19 @@
       "Bash(npm run build:dev)",
       "Bash(npm run lint)",
       "Bash(npm run test)",
-      "Bash(npm run preview)"
+      "Bash(npm run preview)",
+      "Bash(grep -iE \"^sharp$|^resvg|^canvas$|^puppeteer|^playwright\")",
+      "Bash(npx --yes sharp-cli --version)",
+      "Bash(node -e \"console.log\\(require\\('fs'\\).statSync\\('src/assets/riccardo.jpeg'\\).size\\)\")",
+      "Bash(node -e \"console.log\\(require\\('./package.json'\\).type\\)\")",
+      "Bash(npx --yes sharp-cli --help)",
+      "Bash(node build-og.mjs)",
+      "Bash(npx --yes sharp-cli -i og-image.svg -o . resize 1200 630)",
+      "Bash(npx --yes sharp-cli -i og-image.svg -o ./out -f png resize 1200 630)",
+      "Bash(file out/*)",
+      "Bash(rm -f out)",
+      "Bash(npm init *)",
+      "Bash(npm run *)"
     ]
   }
 }
