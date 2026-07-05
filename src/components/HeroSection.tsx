@@ -1,6 +1,7 @@
 import { ArrowDown, Github, Mail, Linkedin, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import heroBg from "@/assets/hero-bg.jpg";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import riccardoPhoto from "@/assets/riccardo.jpeg";
 import { motion } from "framer-motion";
 import ParticleNetwork from "./ParticleNetwork";
 
@@ -12,7 +13,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
       {/* Theme-aware Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-muted/20" />
 
@@ -27,6 +28,10 @@ const HeroSection = () => {
           transition={{ duration: 0.8 }}
           className="animate-fade-in"
         >
+          <Avatar className="h-28 w-28 md:h-36 md:w-36 mx-auto mb-8 ring-4 ring-primary/20 shadow-xl">
+            <AvatarImage src={riccardoPhoto} alt="Riccardo Malabarba" className="object-cover object-[center_20%]" />
+            <AvatarFallback>RM</AvatarFallback>
+          </Avatar>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 tracking-tight">
             Riccardo<span className="block text-primary">Malabarba</span>
           </h1>

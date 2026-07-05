@@ -1,10 +1,18 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Carousel, CarouselApi, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { ExternalLink, Linkedin, Mic, Sparkles, Trophy, type LucideIcon } from "lucide-react";
+
+const RADIO24_EPISODE =
+  "eyJpIjoiaHR0cHM6Ly9pMi5yZXMuMjRvLml0L3JhZGlvMjQvYXNzZXRzL2ltZy9SYWRpbzI0L19JbW1hZ2luaS8yMDI1LzA3LzAzMDcyNS1hbmFsaXNpLWRhdGktYWxnb3JpdG1pLmpwZz9yPTU3NngzNjAmZmlsdGVyPWFwcCIsInMiOiJodHRwczovL3BvZGNhc3QtcmFkaW8yNC5pbHNvbGUyNG9yZS5jb20vcmFkaW8yNF9hdWRpby8yMDI1LzI1MDcwNC1yYWRpby1uZXh0Lm1wMz9hd0NvbGxlY3Rpb25JZD1yYWRpby1uZXh0JmF3RXBpc29kZUlkPTI1MDcwNC1yYWRpby1uZXh0IiwidCI6IkRhdGksIGFsZ29yaXRtaSBlIG9zcGVkYWxpOiBs4oCZZWZmaWNpZW56YSBwcmVkaXR0aXZhIHNlY29uZG8gU2lyYW0gVmVvbGlhIiwicCI6IlJhZGlvIE5leHQiLCJkIjoiQWwgTmV0IFplcm8gTWlsYW4gRXhwbyBTdW1taXQgaSBtaWNyb2ZvbmkgZGkgUmFkaW8gTmV4dCBvc3BpdGFubyBSaWNjYXJkbyBNYWxhYmFyYmEgSGVhZCBvZiBEYXRhIGRpIFNpcmFtIFZlb2xpYS7CoEZpbiBkYWwgMjAxNyBs4oCZdXRpbGl0eSBoYSBhdnZpYXRvIHVuIHBlcmNvcnNvIGRpIHRyYXNmb3JtYXppb25lIGRpZ2l0YWxlIGNoZSBpbnRlZ3JhIGFsZ29yaXRtaSBkaSBtYWNoaW5lIGxlYXJuaW5nIG5laSBzaXN0ZW1pIGRpIGNvbnRyb2xsbyBkZWdsaSBpbXBpYW50aSBlbmVyZ2V0aWNpIGEgc2Vydml6aW8gZGkgb3NwZWRhbGkgZSBncmFuZGkgY29tcGxlc3NpLCBjb24gbOKAmW9iaWV0dGl2byBkaSBvdHRpbWl6emFyZSBpbiB0ZW1wbyByZWFsZSBzZXQtcG9pbnQgZSBmbHVzc2kgbXVsdGktZW5lcmdpYS5JbCBjdW9yZSBkZWxsYSBzb2x1emlvbmUgw6ggdW4gbWlkZGxld2FyZSBjaGUgYXJtb25penphIGkgZGF0aSBwcm92ZW5pZW50aSBkYSBhc3NldCBldGVyb2dlbmVpIGUgc3Blc3NvIHZldHVzdGksIGxpIGFycmljY2hpc2NlIGNvbiBwcmV2aXNpb25pIG1ldGVvIGUgbGkgY29uc2VnbmEgYSBtb2RlbGxpIHByZWRpdHRpdmkgY2FwYWNpIGRpIGFudGljaXBhcmUgbGEgZG9tYW5kYSBkZWxs4oCZZWRpZmljaW8uIExhIHJvYnVzdGV6emEgZGVnbGkgYWxnb3JpdG1pIHZpZW5lIHNhbHZhZ3VhcmRhdGEgZGEgdW4gbW9uaXRvcmFnZ2lvIGNvbnRpbnVvOiBhbGVydCBhdXRvbWF0aWNpIHNlZ25hbGFubyBkZXZpYXppb25pIGNyaXRpY2hlIGUgaW5uZXNjYW5vIGxhIHJpLXRhcmF0dXJhLCByZW5kZW5kbyBzdXBlcmZsdWUgbGUgY2hpYW1hdGUg4oCcbm9uIGZ1bnppb25hIeKAnSB0aXBpY2hlIGRlbGxlIGZhc2kgZGkgY29sbGF1ZG8uSWwgYmVuZWZpY2lvPyBJbiBtZWRpYSB1biByaXNwYXJtaW8gZW5lcmdldGljbyBkZWwgMTIgJSBzdWdsaSBpbXBpYW50aSBnacOgIGFiaWxpdGF0aSwgY29uIHB1bnRlIHBpw7kgYWx0ZSBxdWFuZG8gaWwgcGVyaW1ldHJvIGRpIGNvbnRyb2xsbyBpbmNsdWRlIGdlbmVyYXRvcmksIHJldGkgZGkgdGVsZXJpc2NhbGRhbWVudG8gZSBhcHBhcmVjY2hpYXR1cmUgZnJpZ29yaWZlcmUuUmVzdGEgcGVyw7IgaWwgbm9kbyBkZWxsYSBkYXRhIHF1YWxpdHkgaW4gY29udGVzdGkgZG92ZSBsYSBzZW5zb3Jpc3RpY2Egw6ggZnJhbW1lbnRhdGEgZGEgZGVjZW5uaSBkaSByZXRyb2ZpdDog4oCcb3NwZWRhbGkgY29uIHBpw7kgZGkgY2lucXVhbnTigJlhbm5pIGUgc2lzdGVtaSBkaXBhcnRlbWVudGFsaSBjaGUgbm9uIHNpIHBhcmxhbm/igJ0gcmljaGllZG9ubyB2ZXJpZmljaGUgZGkgY2FtcG8gZSBmb3JtYXppb25lIGRlZ2xpIG9wZXJhdG9yaSwgYWx0cmltZW50aSBpbCBjbGFzc2ljbyBnYXJiYWdlIGluIGdhcmJhZ2Ugb3V0IG1pbmEgbOKAmWVmZmljYWNpYSBkaSBxdWFsc2lhc2kgbW9kZWxsby5RdWFudG8gcHXDsiBwZXNhcmUgbGEgcXVhbGl0w6AgZGVsIGRhdG8gcXVhbmRvIGzigJllZmZpY2llbnphIHNpIGdpb2NhIHN1IHF1YWxjaGUgcHVudG8gcGVyY2VudHVhbGU/IEUsIGd1YXJkYW5kbyBhZ2xpIGVkZ2UtZGF0YS1jZW50ZXIgY2l0YXRpIG5lbGzigJlpbnRlcnZpc3RhLCBub24gw6ggZm9yc2UgYXJyaXZhdG8gaWwgbW9tZW50byBkaSBlc3RlbmRlcmUgbGEgc3Rlc3NhIGxvZ2ljYSBkaSBjb250cm9sbG8gcHJlZGl0dGl2byBhbGzigJlpbnRlcmEgZmlsaWVyYSBlbmVyZ2V0aWNhLCBkYWwgcHJvc3VtZXIgYWxsYSBnZW5lcmF6aW9uZSByaW5ub3ZhYmlsZT8iLCJsIjoiaHR0cHM6Ly93d3cucmFkaW8yNC5pbHNvbGUyNG9yZS5jb20vcHJvZ3JhbW1pL3JhZGlvLW5leHQvcHVudGF0YS90cmFzbWlzc2lvbmUtNC1sdWdsaW8tMjAyNS02NTAwLTIzNTIxNjI3NDgyNDAzNjEifQ==";
+
+function getRadio24EmbedUrl(theme: "white" | "standard") {
+  return `https://player-radio24.ilsole24ore.com/?theme=${theme}&episode=${RADIO24_EPISODE}`;
+}
 
 type HighlightLink = {
   label: string;
@@ -17,7 +25,7 @@ type Highlight = {
   description: string;
   category: string;
   icon: LucideIcon;
-  embed?: string;
+  podcastEmbed?: boolean;
   image?: {
     src: string;
     alt: string;
@@ -32,7 +40,7 @@ const highlights: Highlight[] = [
     description: "Listen to my interview during the NetZero Summit 2025, where I've talked about data & AI applied in the energy efficiency sector.",
     category: "Podcast",
     icon: Mic,
-    embed: "https://open.spotify.com/embed/episode/6GZHVQTMzzyaHKI6O2ifjt",
+    podcastEmbed: true,
     links: [
       {
         label: "LinkedIn",
@@ -41,7 +49,7 @@ const highlights: Highlight[] = [
       },
       {
         label: "Podcast Episode",
-        href: "https://open.spotify.com/episode/6GZHVQTMzzyaHKI6O2ifjt?si=m-GphOsTRmarExEqQNT6RQ&nd=1&dlsi=c09787658ccf4bcc",
+        href: "https://www.radio24.ilsole24ore.com/programmi/radio-next/puntata/trasmissione-4-luglio-2025-6500-2352162748240361",
         icon: ExternalLink,
       },
     ],
@@ -90,6 +98,14 @@ const highlights: Highlight[] = [
 const HighlightsSection = () => {
   const [api, setApi] = useState<CarouselApi | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const radio24EmbedUrl = getRadio24EmbedUrl(mounted && resolvedTheme === "light" ? "white" : "standard");
 
   useEffect(() => {
     if (!api || isPaused) {
@@ -144,7 +160,7 @@ const HighlightsSection = () => {
                     viewport={{ once: true }}
                     className="h-full"
                   >
-                    <Card className="group h-full border-border/60 bg-card/80 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                    <Card className="group flex h-full flex-col border-border/60 bg-card/80 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                     <CardHeader className="space-y-4">
                       <div className="flex items-center justify-between">
                         <Badge variant="secondary" className="text-xs uppercase tracking-wide">
@@ -159,7 +175,7 @@ const HighlightsSection = () => {
                         {highlight.description}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="flex flex-col gap-4">
+                    <CardContent className="flex flex-1 flex-col gap-4">
                       {highlight.image ? (
                         <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
                           <img
@@ -175,18 +191,18 @@ const HighlightsSection = () => {
                           {highlight.imagePlaceholder}
                         </div>
                       ) : null}
-                      {highlight.embed ? (
-                        <div className="flex h-48 items-center justify-center overflow-hidden rounded-lg bg-transparent">
+                      {highlight.podcastEmbed ? (
+                        <div className="flex h-[160px] items-center justify-center overflow-hidden rounded-lg bg-transparent">
                           <iframe
-                            src={highlight.embed}
-                            title="Spotify podcast episode"
-                            className="w-full h-[152px]"
+                            src={radio24EmbedUrl}
+                            title="Radio24 podcast episode"
+                            className="w-full h-[160px] border-0"
                             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                             loading="lazy"
                           />
                         </div>
                       ) : null}
-                      <div className="flex flex-wrap gap-2">
+                      <div className="mt-auto flex flex-wrap gap-2">
                         {highlight.links?.map((link, linkIndex) =>
                           link.href ? (
                             <Button asChild variant="outline" size="sm" className="w-fit" key={linkIndex}>
