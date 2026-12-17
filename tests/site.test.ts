@@ -89,14 +89,20 @@ describe("formspreeUrl", () => {
   });
 });
 
-describe("hero constants", () => {
-  it("keep the lightweight controller in sync with the WebGL module", async () => {
-    const controller = readFileSync("src/hero/index.ts", "utf8");
-    const graph = await import("../src/hero/org-graph");
-    for (const name of graph.NODES) expect(controller).toContain(`"${name}"`);
-    expect(controller).toContain(`const EDGE_COUNT = ${graph.EDGE_COUNT};`);
-    // The controller duplicates the edge timing; both must use the same formula.
-    expect(controller).toContain("const edgeOnAt = (i: number) => 0.08 + i * 0.075 + 0.07;");
-    for (let i = 0; i < graph.EDGE_COUNT; i++) expect(graph.edgeOnAt(i)).toBeCloseTo(0.08 + i * 0.075 + 0.07);
+describe("hero graph", () => {
+  it("connects teams only through systems", async () => {
+    const { NODES, EDGES } = await import("../src/hero/graph-data");
+    for (const [a, b] of EDGES) {
+      expect(NODES[a].kind === "team" && NODES[b].kind === "team", `${NODES[a].name} ↔ ${NODES[b].name}`).toBe(false);
+    }
+    // Every node takes part in at least one link.
+    NODES.forEach((_, i) => expect(EDGES.some(([a, b]) => a === i || b === i)).toBe(true));
+  });
+
+  it("finishes connecting before the hero ends", async () => {
+    const { EDGE_COUNT, edgeOnAt, literacyAt } = await import("../src/hero/graph-data");
+    expect(edgeOnAt(EDGE_COUNT - 1)).toBeLessThan(0.95);
+    expect(literacyAt(0)).toBe(0);
+    expect(literacyAt(1)).toBe(1);
   });
 });

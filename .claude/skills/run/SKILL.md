@@ -33,7 +33,7 @@ npm run build
 npm run preview
 ```
 
-Check in a browser: the hero WebGL org graph renders and its handoffs connect as you scroll through the hero (HUD goes from 0/10 Siloed to 10/10 Connected), the header switches tone over dark sections, and talk rows fill with ink on hover.
+Check in a browser: the hero WebGL org graph renders and its handoffs connect as you scroll through the hero (HUD goes from Siloed, 0% AI-literate, 0/12 to Connected, 100%, 12/12), the header switches tone over dark sections, and talk rows fill with ink on hover.
 
 ## Tests
 

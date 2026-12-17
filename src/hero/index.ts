@@ -1,9 +1,5 @@
+import { EDGE_COUNT, NODES, edgeOnAt, literacyAt } from "./graph-data";
 import type { FrameInfo, OrgGraph } from "./org-graph";
-
-// Kept in sync with org-graph.ts without importing it (that module pulls in three.js).
-const NODES = ["Sales", "Engineering", "Operations", "ERP", "CRM", "People"];
-const EDGE_COUNT = 10;
-const edgeOnAt = (i: number) => 0.08 + i * 0.075 + 0.07;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -24,12 +20,13 @@ export function initHero(): void {
 
   const count = hero.querySelector<HTMLElement>("[data-hud-count]");
   const mode = hero.querySelector<HTMLElement>("[data-hud-mode]");
+  const literacy = hero.querySelector<HTMLElement>("[data-hud-literacy]");
   const labelLayer = hero.querySelector<HTMLElement>("[data-hero-labels]");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const labelEls = NODES.map((name) => {
+  const labelEls = NODES.map(({ name, kind }) => {
     const el = document.createElement("span");
-    el.className = "node-label";
+    el.className = `node-label node-label--${kind}`;
     el.textContent = name;
     labelLayer?.append(el);
     return el;
@@ -40,6 +37,7 @@ export function initHero(): void {
   let queued = false;
   let lastCount = "";
   let lastMode = "";
+  let lastLiteracy = "";
 
   const renderHud = (p: number) => {
     let connected = 0;
@@ -48,6 +46,8 @@ export function initHero(): void {
     if (count && c !== lastCount) count.textContent = lastCount = c;
     const m = connected === 0 ? "Siloed" : connected === EDGE_COUNT ? "Connected" : "Connecting…";
     if (mode && m !== lastMode) mode.textContent = lastMode = m;
+    const l = `${Math.round(literacyAt(p) * 100)}%`;
+    if (literacy && l !== lastLiteracy) literacy.textContent = lastLiteracy = l;
   };
 
   const onFrame = ({ progress: p, labels }: FrameInfo) => {

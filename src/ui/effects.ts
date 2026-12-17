@@ -27,7 +27,7 @@ export function initCounters(root: ParentNode = document): void {
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 4);
-      el.textContent = String(Math.round(to * eased));
+      el.textContent = Math.round(to * eased).toLocaleString("en");
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

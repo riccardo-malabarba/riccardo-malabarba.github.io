@@ -1,12 +1,14 @@
 /**
- * The hero "organisation graph": the company as a system. Six functions are
- * clouds of points (People sits at the centre); the handoffs between them are
- * curved links that work packets travel along.
+ * The hero "organisation graph": the company as a system. Teams are clouds
+ * of people; systems (CRM, ERP, PLM) are lattices of points; teams only
+ * reach each other through the systems, along curved links that work
+ * packets travel on.
  *
- * progress = 0 → siloed: links barely visible, packets leave a function and
- * bounce back halfway (handoffs that never land).
- * progress = 1 → connected: one link after another switches on and packets
- * complete their trips, in the signal colour.
+ * progress = 0 → siloed: links barely visible, packets leave and bounce back
+ * halfway (handoffs that never land), nobody uses AI.
+ * progress = 1 → connected: one link after another switches on, packets
+ * complete their trips in the signal colour, and the people in each team
+ * light up one by one as they become AI-literate.
  */
 import {
   AdditiveBlending,
@@ -22,28 +24,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-
-export const NODES = ["Sales", "Engineering", "Operations", "ERP", "CRM", "People"] as const;
-
-/** Handoffs, in the order they connect as progress grows. */
-const EDGES: [number, number][] = [
-  [0, 1], // sales ↔ engineering: bids & tenders
-  [0, 5],
-  [1, 2], // engineering ↔ operations
-  [1, 5],
-  [2, 3], // operations ↔ ERP
-  [2, 5],
-  [3, 4], // ERP ↔ CRM
-  [4, 0], // CRM ↔ sales
-  [3, 5],
-  [4, 5],
-];
-export const EDGE_COUNT = EDGES.length;
-const EDGE_START = 0.08;
-const EDGE_STEP = 0.075;
-
-/** Progress at which edge i is fully connected (shared with the HUD). */
-export const edgeOnAt = (i: number) => EDGE_START + i * EDGE_STEP + 0.07;
+import { EDGE_RAMP, EDGE_START, EDGE_STEP, EDGES, NODES, literacyAt } from "./graph-data";
 
 export interface FrameInfo {
   progress: number;
@@ -62,42 +43,41 @@ interface Options {
   onFrame?: (info: FrameInfo) => void;
 }
 
-const CLUSTER_POINTS = 900;
-const FLOW_POINTS_PER_EDGE = 300;
+const TEAM_POINTS = 760;
+const CUBE_EDGE_POINTS = 14; // points along each of a system cube's 12 edges
+const FLOW_POINTS_PER_EDGE = 280;
 
-function nodePositions(): Vector3[] {
-  // Five functions on a wheel facing the viewer, People at the hub.
-  const ring = [168, 108, 38, 345, 262].map((deg, i) => {
-    const a = (deg * Math.PI) / 180;
-    return new Vector3(Math.cos(a) * 1.75, Math.sin(a) * 0.98, [0.25, -0.2, 0.15, -0.25, 0.3][i]);
-  });
-  return [...ring, new Vector3(0, 0, 0)];
-}
-
-/** Control point of the curve between two nodes: bowed outward, and towards the viewer. */
+/** Control point of the curve between two nodes: a gentle sideways bow, towards the viewer. */
 function controlPoint(a: Vector3, b: Vector3): Vector3 {
   const mid = a.clone().add(b).multiplyScalar(0.5);
-  const out = new Vector3(mid.x, mid.y, 0).normalize().multiplyScalar(0.3);
-  return mid.add(out).add(new Vector3(0, 0, 0.25));
+  const side = new Vector3(-(b.y - a.y), b.x - a.x, 0).normalize().multiplyScalar(0.14);
+  return mid.add(side).add(new Vector3(0, 0, 0.22));
 }
+
+const on = (edge: string) => /* glsl */ `smoothstep(${EDGE_START.toFixed(3)} + ${edge} * ${EDGE_STEP.toFixed(3)},
+  ${(EDGE_START + EDGE_RAMP).toFixed(3)} + ${edge} * ${EDGE_STEP.toFixed(3)}, uProgress)`;
 
 const pointsVertex = /* glsl */ `
   uniform float uTime;
   uniform float uProgress;
+  uniform float uLiteracy;
   uniform float uPixelRatio;
   uniform float uSize;
+  uniform vec3 uBone;
+  uniform vec3 uSignal;
+  uniform vec3 uSoft;
 
   attribute vec3 aFrom;
   attribute vec3 aTo;
   attribute vec3 aMid;
   attribute vec3 aOffset;
-  attribute float aKind;   // 0 = member of a function, 1 = work packet on a link
+  attribute float aKind;   // 0 = a person in a team, 1 = work packet on a link, 2 = part of a system
   attribute float aEdge;
   attribute float aPhase;
   attribute float aSeed;
 
   varying float vAlpha;
-  varying float vSignal;
+  varying vec3 vColor;
 
   vec3 rotY(vec3 v, float a) {
     float c = cos(a);
@@ -105,20 +85,27 @@ const pointsVertex = /* glsl */ `
     return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z);
   }
 
+  vec3 rotX(vec3 v, float a) {
+    float c = cos(a);
+    float s = sin(a);
+    return vec3(v.x, c * v.y - s * v.z, s * v.y + c * v.z);
+  }
+
   void main() {
     vec3 pos;
     float size;
-    float on = smoothstep(${EDGE_START.toFixed(3)} + aEdge * ${EDGE_STEP.toFixed(3)},
-                          ${(EDGE_START + 0.07).toFixed(3)} + aEdge * ${EDGE_STEP.toFixed(3)}, uProgress);
 
     if (aKind < 0.5) {
       vec3 o = rotY(aOffset, uTime * (0.12 + aSeed * 0.18));
       o *= 1.0 + 0.05 * sin(uTime * 1.2 + aSeed * 30.0);
       pos = aFrom + o;
-      vAlpha = 0.32 + 0.3 * uProgress;
-      vSignal = 0.0;
-      size = 0.85 + aSeed * 0.5;
-    } else {
+      // Each person has a threshold; as literacy grows they switch on, one by one.
+      float lit = smoothstep(aPhase, aPhase + 0.05, uLiteracy * 1.05);
+      vAlpha = 0.3 + 0.2 * uProgress - 0.06 * lit;
+      vColor = mix(uBone, uSoft, lit);
+      size = 0.85 + aSeed * 0.5 + lit * 0.15;
+    } else if (aKind < 1.5) {
+      float on = ${on("aEdge")};
       float cycle = fract(uTime * (0.09 + aSeed * 0.07) + aPhase);
       float bounce = 0.34 * (1.0 - abs(2.0 * cycle - 1.0)); // out, and back again
       float t = mix(bounce, cycle, on);
@@ -127,8 +114,14 @@ const pointsVertex = /* glsl */ `
       float ends = smoothstep(0.0, 0.07, t) * smoothstep(1.0, 0.9, t);
       // Broken handoffs: faint, bone-coloured packets that turn back. Connected: signal orange.
       vAlpha = mix(0.16 * smoothstep(0.0, 0.05, t), 0.95 * ends, on);
-      vSignal = on;
+      vColor = mix(uBone, uSignal, on);
       size = 1.1 + on * 0.25;
+    } else {
+      // Systems: rigid wireframe cubes turning slowly, structured where teams are organic.
+      pos = aFrom + rotY(rotX(aOffset, 0.5), uTime * 0.16 + aPhase);
+      vAlpha = 0.7 + 0.3 * uProgress;
+      vColor = uBone;
+      size = 1.2;
     }
 
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
@@ -138,16 +131,14 @@ const pointsVertex = /* glsl */ `
 `;
 
 const pointsFragment = /* glsl */ `
-  uniform vec3 uBone;
-  uniform vec3 uSignal;
   varying float vAlpha;
-  varying float vSignal;
+  varying vec3 vColor;
 
   void main() {
     float r = length(gl_PointCoord - 0.5);
     if (r > 0.5) discard;
     float alpha = smoothstep(0.5, 0.12, r) * vAlpha;
-    gl_FragColor = vec4(mix(uBone, uSignal, vSignal), alpha);
+    gl_FragColor = vec4(vColor, alpha);
   }
 `;
 
@@ -156,8 +147,7 @@ const linesVertex = /* glsl */ `
   attribute float aEdge;
   varying float vOn;
   void main() {
-    vOn = smoothstep(${EDGE_START.toFixed(3)} + aEdge * ${EDGE_STEP.toFixed(3)},
-                     ${(EDGE_START + 0.07).toFixed(3)} + aEdge * ${EDGE_STEP.toFixed(3)}, uProgress);
+    vOn = ${on("aEdge")};
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
@@ -172,7 +162,9 @@ const linesFragment = /* glsl */ `
 `;
 
 function buildPoints(nodes: Vector3[]): BufferGeometry {
-  const count = nodes.length * CLUSTER_POINTS + EDGES.length * FLOW_POINTS_PER_EDGE;
+  const teams = NODES.filter((n) => n.kind === "team").length;
+  const count =
+    teams * TEAM_POINTS + (NODES.length - teams) * 12 * CUBE_EDGE_POINTS + EDGES.length * FLOW_POINTS_PER_EDGE;
   const from = new Float32Array(count * 3);
   const to = new Float32Array(count * 3);
   const mid = new Float32Array(count * 3);
@@ -196,15 +188,31 @@ function buildPoints(nodes: Vector3[]): BufferGeometry {
 
   let i = 0;
   nodes.forEach((n, ni) => {
-    const radius = ni === 5 ? 0.34 : 0.26;
-    for (let k = 0; k < CLUSTER_POINTS; k++, i++) {
-      const [x, y, z] = randDir();
-      const r = radius * (0.25 + 0.75 * Math.pow(rand(), 0.45));
-      from.set([n.x, n.y, n.z], i * 3);
-      to.set([n.x, n.y, n.z], i * 3);
-      offset.set([x * r, y * r * 0.85, z * r], i * 3);
-      kind[i] = 0;
-      seed[i] = rand();
+    if (NODES[ni].kind === "team") {
+      for (let k = 0; k < TEAM_POINTS; k++, i++) {
+        const [x, y, z] = randDir();
+        const r = 0.27 * (0.25 + 0.75 * Math.pow(rand(), 0.45));
+        from.set([n.x, n.y, n.z], i * 3);
+        offset.set([x * r, y * r * 0.85, z * r], i * 3);
+        kind[i] = 0;
+        phase[i] = rand(); // literacy threshold
+        seed[i] = rand();
+      }
+    } else {
+      // A dotted wireframe cube: 12 edges, each along one axis.
+      const h = 0.17;
+      for (let axis = 0; axis < 3; axis++)
+        for (const u of [-h, h])
+          for (const v of [-h, h])
+            for (let k = 0; k < CUBE_EDGE_POINTS; k++, i++) {
+              const t = (k / (CUBE_EDGE_POINTS - 1)) * 2 * h - h;
+              const o = axis === 0 ? [t, u, v] : axis === 1 ? [u, t, v] : [u, v, t];
+              from.set([n.x, n.y, n.z], i * 3);
+              offset.set(o, i * 3);
+              kind[i] = 2;
+              phase[i] = ni * 1.7;
+              seed[i] = rand();
+            }
     }
   });
 
@@ -269,12 +277,17 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
   const target = new Vector3();
-  const nodes = nodePositions();
+  const nodes = NODES.map((n) => new Vector3(...n.at));
 
-  const colors = { uBone: { value: new Color(0xebe6dc) }, uSignal: { value: new Color(0xff5b1a) } };
+  const colors = {
+    uBone: { value: new Color(0xebe6dc) },
+    uSignal: { value: new Color(0xff5b1a) },
+    uSoft: { value: new Color(0xff9466) },
+  };
   const uniforms = {
     uTime: { value: 0 },
     uProgress: { value: 0 },
+    uLiteracy: { value: 0 },
     uPixelRatio: { value: 1 },
     uSize: { value: 15 },
     ...colors,
@@ -330,8 +343,8 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     const wide = camera.aspect > 1.3;
     // Portrait: back off until the whole wheel fits the width, and keep it in the upper part of the stage.
     const halfTan = Math.tan(((camera.fov / 2) * Math.PI) / 180);
-    distance = wide ? 7 : Math.max(7.2, 2.4 / (halfTan * camera.aspect));
-    target.set(wide ? -1.25 : 0, wide ? 0.12 : -0.36 * distance * halfTan, 0);
+    distance = wide ? 8.4 : Math.max(8, 2.75 / (halfTan * camera.aspect));
+    target.set(wide ? -1.25 : 0, wide ? 0.02 : -0.36 * distance * halfTan, 0);
     if (!running) render();
   }
 
@@ -355,7 +368,7 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     const h = canvas.clientHeight;
     nodes.forEach((n, i) => {
       projected.copy(n);
-      projected.y += i === 5 ? 0.46 : 0.38;
+      projected.y += NODES[i].kind === "team" ? 0.4 : 0.34;
       projected.project(camera);
       labels[i].x = ((projected.x + 1) / 2) * w;
       labels[i].y = ((1 - projected.y) / 2) * h;
@@ -365,6 +378,7 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
 
   function render() {
     uniforms.uProgress.value = progress;
+    uniforms.uLiteracy.value = literacyAt(progress);
     uniforms.uTime.value = time;
     placeCamera();
     renderer.render(scene, camera);

@@ -32,7 +32,7 @@ Everything visible is in `index.html`, one commented block per section (`§01 Ap
 
 - **New talk or panel**: copy a `<li class="talk">` in the `§04` list and keep the list newest first (a test checks the order).
 - **New photo**: put the original in `assets-src/`, add a job to `scripts/build-images.mjs`, run `npm run images`.
-- **Hero graph**: nodes, edges and the scroll point at which each handoff connects live in `src/hero/org-graph.ts`. `src/hero/index.ts` repeats `NODES`, `EDGE_COUNT` and `edgeOnAt` so the HUD works without loading three.js; a test keeps the two in sync.
+- **Hero graph**: teams, systems, links and their timing live in `src/hero/graph-data.ts` (shared by the HUD and the WebGL scene in `src/hero/org-graph.ts`). Teams must connect only through systems; a test checks it.
 
 ## Deploy
 

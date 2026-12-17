@@ -13,8 +13,9 @@ Vite + vanilla TypeScript, no UI framework. Rebuilt from scratch in Dec 2026 (th
 
 - `index.html`: all page content as static, semantic HTML, one commented block per section (hero, §01 Approach … §09 Contact).
 - `src/main.ts`: entry; imports fonts and CSS, wires the modules below.
-- `src/hero/index.ts`: scroll progress → `--p` CSS variable, HUD readouts, HTML node labels; lazy-imports three.js. It duplicates `NODES`, `EDGE_COUNT` and `edgeOnAt` from `org-graph.ts` to avoid loading three.js eagerly; a test fails if they drift.
-- `src/hero/org-graph.ts`: the WebGL "org graph" (custom shaders): six functions (Sales, Engineering, Operations, ERP, CRM, People) whose 10 handoffs turn from bouncing grey packets into orange flows as the hero scrolls. Camera framing adapts to aspect ratio (graph on the right on wide screens, fitted above the headline on portrait). Respects `prefers-reduced-motion` (still frame) and pauses offscreen.
+- `src/hero/graph-data.ts`: the hero graph as plain data (no three.js): six teams, three systems (CRM, ERP, PLM), 12 links in connection order, `edgeOnAt` and `literacyAt`. Teams link only through systems; a test enforces it.
+- `src/hero/index.ts`: scroll progress → `--p` CSS variable, HUD readouts (state, AI-literate %, links), HTML node labels; lazy-imports three.js.
+- `src/hero/org-graph.ts`: the WebGL "org graph" (custom shaders): teams are clouds of people, systems are dotted wireframe cubes. As the hero scrolls, links turn from bouncing grey packets into orange flows and people turn orange as they become AI-literate. Camera framing adapts to aspect ratio (graph on the right on wide screens, fitted above the headline on portrait). Respects `prefers-reduced-motion` (still frame) and pauses offscreen.
 - `src/ui/`: header (tone over dark sections, active link, popover menu on narrow screens), effects (word split, counters, topic links), contact form (Formspree).
 - `src/styles/main.css`: design tokens at the top. Palette: paper `#edeae4`, ink `#121212`, night `#0d0e0e`, signal orange `#ff5b1a`. Fonts: Archivo variable (uses the `font-stretch` width axis) + IBM Plex Mono.
 - Scroll-driven animations are progressive enhancement inside `@supports ((animation-timeline: view()) and (animation-range: entry))` plus `prefers-reduced-motion: no-preference`; there is no JS fallback by design.
