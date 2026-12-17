@@ -1,5 +1,23 @@
 import { EDGE_COUNT, NODES, edgeOnAt, literacyAt } from "./graph-data";
 import type { FrameInfo, OrgGraph } from "./org-graph";
+import { pick } from "../i18n";
+
+const TEXT = pick({
+  en: {
+    modes: ["Siloed", "Connecting…", "Connected"],
+    names: {} as Record<string, string>,
+  },
+  it: {
+    modes: ["A silos", "In connessione…", "Connessa"],
+    names: {
+      Sales: "Vendite",
+      Engineering: "Ingegneria",
+      Logistics: "Logistica",
+      Procurement: "Acquisti",
+      Support: "Assistenza",
+    } as Record<string, string>,
+  },
+});
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -27,7 +45,7 @@ export function initHero(): void {
   const labelEls = NODES.map(({ name, kind }) => {
     const el = document.createElement("span");
     el.className = `node-label node-label--${kind}`;
-    el.textContent = name;
+    el.textContent = TEXT.names[name] ?? name;
     labelLayer?.append(el);
     return el;
   });
@@ -44,7 +62,7 @@ export function initHero(): void {
     for (let i = 0; i < EDGE_COUNT; i++) if (p >= edgeOnAt(i)) connected++;
     const c = `${connected}/${EDGE_COUNT}`;
     if (count && c !== lastCount) count.textContent = lastCount = c;
-    const m = connected === 0 ? "Siloed" : connected === EDGE_COUNT ? "Connected" : "Connecting…";
+    const m = TEXT.modes[connected === 0 ? 0 : connected === EDGE_COUNT ? 2 : 1];
     if (mode && m !== lastMode) mode.textContent = lastMode = m;
     const l = `${Math.round(literacyAt(p) * 100)}%`;
     if (literacy && l !== lastLiteracy) literacy.textContent = lastLiteracy = l;

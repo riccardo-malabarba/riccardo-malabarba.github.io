@@ -343,8 +343,8 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     const wide = camera.aspect > 1.3;
     // Portrait: back off until the whole wheel fits the width, and keep it in the upper part of the stage.
     const halfTan = Math.tan(((camera.fov / 2) * Math.PI) / 180);
-    distance = wide ? 8.4 : Math.max(8, 2.75 / (halfTan * camera.aspect));
-    target.set(wide ? -1.25 : 0, wide ? 0.02 : -0.36 * distance * halfTan, 0);
+    distance = wide ? 8.4 : Math.max(8, 2.9 / (halfTan * camera.aspect));
+    target.set(wide ? -1.25 : 0, wide ? 0.02 : -0.4 * distance * halfTan, 0);
     if (!running) render();
   }
 

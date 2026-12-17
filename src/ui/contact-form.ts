@@ -1,3 +1,5 @@
+import { pick } from "../i18n";
+
 /**
  * Contact form → Formspree. VITE_FORMSPREE_ENDPOINT may be the form id
  * ("xabcdefg") or the full https://formspree.io/f/... URL.
@@ -11,10 +13,18 @@ export function formspreeUrl(endpoint: string | undefined): string | null {
 }
 
 const MESSAGES = {
-  sending: "Sending…",
-  ok: "Thank you, your message is on its way. I'll reply personally within a few working days.",
-  error: "Sorry, the message didn't go through. Please try again, or reach me on LinkedIn.",
-  unconfigured: "The form isn't connected yet. Please reach me on LinkedIn for now.",
+  en: {
+    sending: "Sending…",
+    ok: "Thank you, your message is on its way. I'll reply personally within a few working days.",
+    error: "Sorry, the message didn't go through. Please try again, or reach me on LinkedIn.",
+    unconfigured: "The form isn't connected yet. Please reach me on LinkedIn for now.",
+  },
+  it: {
+    sending: "Invio in corso…",
+    ok: "Grazie, il messaggio è partito. Rispondo personalmente entro pochi giorni lavorativi.",
+    error: "Il messaggio non è stato inviato. Riprovate, oppure scrivetemi su LinkedIn.",
+    unconfigured: "Il modulo non è ancora collegato. Per ora scrivetemi su LinkedIn.",
+  },
 };
 
 /** Lists the field's error (id in data-error) in aria-describedby only while it is shown. */
@@ -35,6 +45,7 @@ export function initContactForm(): void {
   if (!form || !status) return;
 
   const url = formspreeUrl(import.meta.env.VITE_FORMSPREE_ENDPOINT);
+  const text = pick(MESSAGES);
   const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[data-error], textarea[data-error]"));
   fields.forEach((f) => f.setAttribute("aria-invalid", "false"));
 
@@ -57,12 +68,12 @@ export function initContactForm(): void {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!url) {
-      setStatus(MESSAGES.unconfigured, "error");
+      setStatus(text.unconfigured, "error");
       return;
     }
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (button) button.disabled = true;
-    setStatus(MESSAGES.sending);
+    setStatus(text.sending);
 
     try {
       const response = await fetch(url, {
@@ -73,9 +84,9 @@ export function initContactForm(): void {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       form.reset();
       fields.forEach((f) => syncInvalid(f));
-      setStatus(MESSAGES.ok, "ok");
+      setStatus(text.ok, "ok");
     } catch {
-      setStatus(MESSAGES.error, "error");
+      setStatus(text.error, "error");
     } finally {
       if (button) button.disabled = false;
     }

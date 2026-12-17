@@ -11,7 +11,8 @@ Purpose: position him as an AI adoption expert (advisory, training, talks), with
 
 Vite + vanilla TypeScript, no UI framework. Rebuilt from scratch in Dec 2026 (the old React/shadcn/Lovable site is in git history).
 
-- `index.html`: all page content as static, semantic HTML, one commented block per section (hero, §01 Approach … §09 Contact).
+- `index.html` (English, `/`) and `it/index.html` (Italian, `/it/`): all page content as static, semantic HTML, one commented block per section (hero, §01 Approach … §09 Contact). Both are Vite build inputs and share every script, style and image. **Any content change goes in both files**; tests check they keep the same ids, form fields, talks, figures and images.
+- Language: an inline script in each `<head>` sends first-time visitors whose browser's main language is Italian to `/it/`; the EN/IT switch (`src/ui/lang-switch.ts`) stores an explicit choice in `localStorage.lang`, which wins. Strings written by scripts (hero labels and states, form messages) are in tables picked via `src/i18n.ts`.
 - `src/main.ts`: entry; imports fonts and CSS, wires the modules below.
 - `src/hero/graph-data.ts`: the hero graph as plain data (no three.js): six teams, three systems (CRM, ERP, PLM), 12 links in connection order, `edgeOnAt` and `literacyAt`. Teams link only through systems; a test enforces it.
 - `src/hero/index.ts`: scroll progress → `--p` CSS variable, HUD readouts (state, AI-literate %, links), HTML node labels; lazy-imports three.js.
@@ -38,4 +39,5 @@ Use npm (CI runs `npm ci` on Node 22).
 ## Gotchas
 
 - Don't put a `transform`/`rotate`/`scale` on an element that contains a stretched-link `::after`: a transform makes it the containing block and breaks the hit area. Talk rows are whole-row `<a class="talk__row">` links for this reason.
-- Keep the talks list newest first; the test suite checks it.
+- Keep the talks list newest first, in both languages; the test suite checks it.
+- Italian runs longer: the hero title has its own `:lang(it)` size so it clears the graph.

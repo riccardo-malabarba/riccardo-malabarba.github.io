@@ -20,6 +20,10 @@ export function initCounters(root: ParentNode = document): void {
   const els = Array.from(root.querySelectorAll<HTMLElement>("[data-count]"));
   if (!els.length || reduceMotion() || !("IntersectionObserver" in window)) return;
 
+  // "always": Italian would otherwise print 2000 without a separator (CLDR minimum grouping).
+  const format = new Intl.NumberFormat(document.documentElement.lang || "en", { useGrouping: "always" });
+  const finals = new Map(els.map((el) => [el, el.textContent ?? ""]));
+
   const run = (el: HTMLElement) => {
     const to = Number(el.dataset.count);
     const duration = 1400;
@@ -27,7 +31,8 @@ export function initCounters(root: ParentNode = document): void {
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 4);
-      el.textContent = Math.round(to * eased).toLocaleString("en");
+      // End on the text written in the HTML, so the final figure is always the one the page states.
+      el.textContent = t < 1 ? format.format(Math.round(to * eased)) : (finals.get(el) ?? String(to));
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

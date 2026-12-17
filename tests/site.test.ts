@@ -2,20 +2,35 @@ import { readFileSync, existsSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { formspreeUrl } from "../src/ui/contact-form";
 
-const html = readFileSync("index.html", "utf8");
-let doc: Document;
+const PAGES = [
+  { file: "index.html", lang: "en", url: "https://riccardo-malabarba.github.io/" },
+  { file: "it/index.html", lang: "it", url: "https://riccardo-malabarba.github.io/it/" },
+] as const;
 
-beforeAll(() => {
-  doc = new DOMParser().parseFromString(html, "text/html");
-});
+const parse = (file: string) => new DOMParser().parseFromString(readFileSync(file, "utf8"), "text/html");
 
-describe("index.html", () => {
-  it("has one h1 and the core SEO tags", () => {
+describe.each(PAGES)("$file", ({ file, lang, url }) => {
+  const html = readFileSync(file, "utf8");
+  let doc: Document;
+
+  beforeAll(() => {
+    doc = parse(file);
+  });
+
+  it("has one h1, its language and the core SEO tags", () => {
+    expect(doc.documentElement.lang).toBe(lang);
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.title).toMatch(/Riccardo Malabarba/);
     expect(doc.querySelector('meta[name="description"]')?.getAttribute("content")?.length).toBeGreaterThan(80);
-    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://riccardo-malabarba.github.io/");
-    expect(doc.querySelector('meta[property="og:image"]')).not.toBeNull();
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(url);
+    const og = doc.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "";
+    expect(existsSync(`public${new URL(og).pathname}`), og).toBe(true);
+  });
+
+  it("links every language version, itself included", () => {
+    const alternates = [...doc.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => l.getAttribute("href"));
+    for (const p of PAGES) expect(alternates).toContain(p.url);
+    expect(doc.querySelector(`[data-lang-switch="${lang}"]`)?.getAttribute("aria-current")).toBe("true");
   });
 
   it("has valid JSON-LD", () => {
@@ -63,7 +78,7 @@ describe("index.html", () => {
   });
 
   it("labels every form control", () => {
-    for (const input of doc.querySelectorAll("form input, form textarea")) {
+    for (const input of doc.querySelectorAll('form input:not([type="hidden"]), form textarea')) {
       expect(doc.querySelector(`label[for="${input.id}"]`), input.id).not.toBeNull();
     }
   });
@@ -72,6 +87,25 @@ describe("index.html", () => {
     for (const link of doc.querySelectorAll<HTMLElement>("[data-topic]")) {
       expect(doc.getElementById(`topic-${link.dataset.topic}`), link.dataset.topic).not.toBeNull();
     }
+  });
+});
+
+describe("language versions", () => {
+  const [en, it_] = PAGES.map((p) => parse(p.file));
+  const ids = (d: Document) => [...d.querySelectorAll("[id]")].map((e) => e.id);
+  const attr = (d: Document, sel: string, name: string) => [...d.querySelectorAll(sel)].map((e) => e.getAttribute(name));
+
+  it("share the same structure, so anchors and the switch land on the same section", () => {
+    expect(ids(it_)).toEqual(ids(en));
+    expect(attr(it_, "form [name]", "name")).toEqual(attr(en, "form [name]", "name"));
+    expect(attr(it_, "[data-topic]", "data-topic")).toEqual(attr(en, "[data-topic]", "data-topic"));
+  });
+
+  it("list the same talks and figures", () => {
+    expect(attr(it_, ".talk time", "datetime")).toEqual(attr(en, ".talk time", "datetime"));
+    expect(attr(it_, ".talk__row", "href")).toEqual(attr(en, ".talk__row", "href"));
+    expect(attr(it_, "[data-count]", "data-count")).toEqual(attr(en, "[data-count]", "data-count"));
+    expect(attr(it_, "img", "src")).toEqual(attr(en, "img", "src"));
   });
 });
 
