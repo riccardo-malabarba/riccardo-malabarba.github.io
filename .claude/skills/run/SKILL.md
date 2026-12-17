@@ -1,21 +1,20 @@
 ---
 name: run
-description: Launch and verify this Vite/React portfolio site locally — dev server, env setup, and build/preview flow.
+description: Launch and verify this Vite + TypeScript personal site locally — dev server, env setup, and build/preview flow.
 ---
 
 # Running this project
 
-This is a Vite + React + TypeScript site (see [CLAUDE.md](../../../CLAUDE.md) for architecture).
+Vite + vanilla TypeScript + three.js (see [CLAUDE.md](../../../CLAUDE.md) for architecture).
 
 ## First-time setup
 
-If `.env` doesn't exist yet, create it from the example and fill in a real value:
-
 ```
+npm install
 cp .env.example .env
 ```
 
-`VITE_FORMSPREE_ENDPOINT` is required for the contact form to submit; the app otherwise runs fine without it.
+`VITE_FORMSPREE_ENDPOINT` is only needed for the contact form to submit; the site runs fine without it (the form then shows a "not connected yet" message).
 
 ## Dev server
 
@@ -23,23 +22,24 @@ cp .env.example .env
 npm run dev
 ```
 
-Serves at `http://localhost:8080` with HMR. This is a single-page app (`src/pages/Index.tsx`) — there's no separate backend to start.
+Serves at `http://localhost:8080` with HMR. All content is in `index.html`; there is no backend.
 
 ## Verifying a change works
 
-Prefer the production build + preview over just eyeballing the dev server, since Vite's dev and build outputs can diverge (e.g. `lovable-tagger` only runs in dev mode):
+Prefer the production build + preview, since it is what GitHub Pages serves:
 
 ```
 npm run build
 npm run preview
 ```
 
-`preview` serves the built `dist/` at `http://localhost:8080`.
+Check in a browser: the hero WebGL surface renders and morphs as you scroll through the hero (HUD goes from −0.0% to −12.0%), the header switches tone over dark sections, and talk rows fill with ink on hover.
 
 ## Tests
 
 ```
-npm run test
+npm run lint
+npm test
 ```
 
-Vitest + React Testing Library, jsdom environment. Currently just a smoke test (`src/App.test.tsx`) and a utils test (`src/lib/utils.test.ts`) — don't expect per-section coverage.
+`tests/site.test.ts` parses `index.html` and checks SEO tags, JSON-LD, link safety, in-page anchors, image files and dimensions, form labels and the talk order.

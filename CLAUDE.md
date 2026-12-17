@@ -4,34 +4,37 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Personal portfolio site for Riccardo Malabarba, deployed to `https://riccardo-malabarba.github.io`. Single-page app built with Vite + React + TypeScript + Tailwind CSS + shadcn/ui (Radix UI primitives). Originally scaffolded by Lovable — `lovable-tagger` is wired into `vite.config.ts` (dev-mode only) for its component tagging.
+Personal site of Riccardo Malabarba, deployed to `https://riccardo-malabarba.github.io` (GitHub Pages, `gh-pages` branch).
+Purpose: position him as an expert in AI for the energy and industrial sector and bring in advisory, speaking and workshop requests. It is deliberately **not** a CV: keep personal detail minimal (no email address, phone or full job history on the page; a test enforces no `mailto:`/gmail).
+
+## Stack and architecture
+
+Vite + vanilla TypeScript, no UI framework. Rebuilt from scratch in Dec 2026 (the old React/shadcn/Lovable site is in git history).
+
+- `index.html`: all page content as static, semantic HTML, one commented block per section (hero, §01 Approach … §08 Contact).
+- `src/main.ts`: entry; imports fonts and CSS, wires the modules below.
+- `src/hero/index.ts`: scroll progress → `--p` CSS variable, HUD readouts; lazy-imports three.js.
+- `src/hero/load-surface.ts`: the WebGL point-field "load surface" (custom shaders). Respects `prefers-reduced-motion` (static, no clock or drift) and pauses offscreen.
+- `src/ui/`: header (tone over dark sections, active link, popover menu on narrow screens), effects (word split, counters, topic links), contact form (Formspree).
+- `src/styles/main.css`: design tokens at the top. Palette: paper `#edeae4`, ink `#121212`, night `#0d0e0e`, signal orange `#ff5b1a`. Fonts: Archivo variable (uses the `font-stretch` width axis) + IBM Plex Mono.
+- Scroll-driven animations are progressive enhancement inside `@supports ((animation-timeline: view()) and (animation-range: entry))` plus `prefers-reduced-motion: no-preference`; there is no JS fallback by design.
+- Images: originals in `assets-src/`, optimized AVIF/WebP in `public/images/` via `npm run images` (`scripts/build-images.mjs`).
 
 ## Commands
 
-- `npm run dev` — start dev server at `http://localhost:8080`
-- `npm run build` / `npm run build:dev` — production / development build to `dist/`
-- `npm run preview` — serve the built `dist/` locally
-- `npm run lint` — ESLint
-- `npm run test` / `test:watch` / `test:ui` — Vitest (jsdom + React Testing Library)
-- `npm run deploy` — build then push `dist/` to the `gh-pages` branch (also runs automatically in CI on push to `main`)
+- `npm run dev`: dev server at `http://localhost:8080`
+- `npm run build`: `tsc --noEmit` + production build to `dist/`
+- `npm run preview`: serve `dist/`
+- `npm run lint`, `npm test` (Vitest + jsdom, `tests/site.test.ts`)
+- `npm run deploy`: build and push `dist/` to `gh-pages` (CI does this on push to `main`)
 
-Use npm — it's the only package manager documented and used in CI (`npm ci` in `.github/workflows/main.yml`).
-
-## Architecture
-
-- `src/pages/Index.tsx` composes the whole page from section components in `src/components/`, in order: `Navigation`, `HeroSection`, `HighlightsSection`, `AboutSection`, `ProjectsSection`, `ExperienceSection`, `EducationSection`, `AwardsSection`, `ContactSection`, `Footer`. To add or reorder a section, edit this file.
-- `src/components/ui/` holds shadcn/ui primitives generated via `components.json` — treat as library code; prefer regenerating/adding primitives through shadcn conventions rather than hand-editing them.
-- `src/hooks/`, `src/lib/` — shared hooks and utilities (`cn()` class helper, etc.).
-- `@/` path alias resolves to `src/`.
+Use npm (CI runs `npm ci` on Node 22).
 
 ## Environment variables
 
-Copy `.env.example` to `.env` before running locally.
-- `VITE_FORMSPREE_ENDPOINT` (required) — contact form submission endpoint.
-- `VITE_GA_TRACKING_ID` (optional) — analytics.
+`VITE_FORMSPREE_ENDPOINT`: Formspree form id or full URL; in CI it comes from the repository secret of the same name.
 
-In CI/production, `VITE_FORMSPREE_ENDPOINT` comes from the `VITE_FORMSPREE_ENDPOINT` GitHub Actions secret.
+## Gotchas
 
-## Deployment
-
-`.github/workflows/main.yml` runs on every push/PR to `main`: install → lint → test → build. On push to `main` only, it additionally builds with the production secret injected and deploys via `npm run deploy` (the `gh-pages` package pushing `dist/` to the `gh-pages` branch).
+- Don't put a `transform`/`rotate`/`scale` on an element that contains a stretched-link `::after`: a transform makes it the containing block and breaks the hit area. Talk rows are whole-row `<a class="talk__row">` links for this reason.
+- Keep the talks list newest first; the test suite checks it.
