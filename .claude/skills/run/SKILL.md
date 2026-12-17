@@ -33,7 +33,7 @@ npm run build
 npm run preview
 ```
 
-Check in a browser: the hero WebGL surface renders and morphs as you scroll through the hero (HUD goes from −0.0% to −12.0%), the header switches tone over dark sections, and talk rows fill with ink on hover.
+Check in a browser: the hero WebGL org graph renders and its handoffs connect as you scroll through the hero (HUD goes from 0/10 Siloed to 10/10 Connected), the header switches tone over dark sections, and talk rows fill with ink on hover.
 
 ## Tests
 

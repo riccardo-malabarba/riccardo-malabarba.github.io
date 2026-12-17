@@ -1,7 +1,9 @@
-import type { FrameInfo, LoadSurface } from "./load-surface";
+import type { FrameInfo, OrgGraph } from "./org-graph";
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MAX_SAVING = 12; // %, average saving on enabled plants
+// Kept in sync with org-graph.ts without importing it (that module pulls in three.js).
+const NODES = ["Sales", "Engineering", "Operations", "ERP", "CRM", "People"];
+const EDGE_COUNT = 10;
+const edgeOnAt = (i: number) => 0.08 + i * 0.075 + 0.07;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -14,51 +16,56 @@ function webglAvailable(): boolean {
   }
 }
 
-/** Wires the hero: scroll progress → CSS (--p), HUD readouts and the WebGL surface. */
+/** Wires the hero: scroll progress → CSS (--p), HUD readouts, node labels and the WebGL graph. */
 export function initHero(): void {
   const hero = document.querySelector<HTMLElement>("[data-hero]");
   const canvas = document.querySelector<HTMLCanvasElement>("[data-hero-canvas]");
   if (!hero || !canvas) return;
 
-  const delta = hero.querySelector<HTMLElement>("[data-hud-delta]");
+  const count = hero.querySelector<HTMLElement>("[data-hud-count]");
   const mode = hero.querySelector<HTMLElement>("[data-hud-mode]");
-  const clock = hero.querySelector<HTMLElement>("[data-hud-clock]");
+  const labelLayer = hero.querySelector<HTMLElement>("[data-hero-labels]");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let surface: LoadSurface | null = null;
+  const labelEls = NODES.map((name) => {
+    const el = document.createElement("span");
+    el.className = "node-label";
+    el.textContent = name;
+    labelLayer?.append(el);
+    return el;
+  });
+
+  let graph: OrgGraph | null = null;
   let progress = 0;
   let queued = false;
-  let lastDelta = "";
+  let lastCount = "";
   let lastMode = "";
-  let lastClock = "";
-
-  const setText = (el: HTMLElement | null, value: string, prev: string) => {
-    if (el && value !== prev) el.textContent = value;
-    return value;
-  };
 
   const renderHud = (p: number) => {
-    lastDelta = setText(delta, `−${(p * MAX_SAVING).toFixed(1)}%`, lastDelta);
-    const m = p < 0.08 ? "Baseline" : p > 0.92 ? "Optimised" : "Optimising…";
-    lastMode = setText(mode, m, lastMode);
+    let connected = 0;
+    for (let i = 0; i < EDGE_COUNT; i++) if (p >= edgeOnAt(i)) connected++;
+    const c = `${connected}/${EDGE_COUNT}`;
+    if (count && c !== lastCount) count.textContent = lastCount = c;
+    const m = connected === 0 ? "Siloed" : connected === EDGE_COUNT ? "Connected" : "Connecting…";
+    if (mode && m !== lastMode) mode.textContent = lastMode = m;
   };
 
-  const onFrame = ({ progress: p, scan }: FrameInfo) => {
+  const onFrame = ({ progress: p, labels }: FrameInfo) => {
     renderHud(p);
-    const hours = scan * 7 * 24;
-    const day = DAYS[Math.floor(hours / 24) % 7];
-    const hh = String(Math.floor(hours % 24)).padStart(2, "0");
-    lastClock = setText(clock, `${day} ${hh}:00`, lastClock);
+    labels.forEach((l, i) => {
+      const el = labelEls[i];
+      el.style.translate = `${l.x.toFixed(1)}px ${l.y.toFixed(1)}px`;
+      el.hidden = !l.visible;
+    });
   };
 
   const measure = () => {
     queued = false;
     const rect = hero.getBoundingClientRect();
     const range = rect.height - window.innerHeight;
-    // Finish the morph a little before the hero scrolls away.
     progress = range > 0 ? clamp01(-rect.top / (range * 0.8)) : 0;
     hero.style.setProperty("--p", progress.toFixed(4));
-    if (surface) surface.setProgress(progress);
+    if (graph) graph.setProgress(progress);
     else renderHud(progress);
   };
 
@@ -80,9 +87,9 @@ export function initHero(): void {
 
   // Load three.js after first paint so the headline (the LCP element) is never blocked.
   const boot = async () => {
-    const { createLoadSurface } = await import("./load-surface");
-    surface = createLoadSurface(canvas, { animate: !reduceMotion, onFrame });
-    surface.setProgress(progress);
+    const { createOrgGraph } = await import("./org-graph");
+    graph = createOrgGraph(canvas, { animate: !reduceMotion, onFrame });
+    graph.setProgress(progress);
     hero.dataset.ready = "";
   };
   const schedule = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 120));

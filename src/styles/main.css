@@ -159,8 +159,7 @@ p {
 .talk__meta,
 .award__year,
 .offer__kind,
-.creds dt,
-.record__note {
+.creds dt {
   font-family: var(--f-mono);
   font-size: var(--step--1);
   letter-spacing: 0.02em;
@@ -680,7 +679,7 @@ p {
   .hud--br {
     display: grid;
     inset-inline-end: 0;
-    top: 34%;
+    bottom: clamp(2rem, 1rem + 4vh, 4rem);
     min-width: 14rem;
     text-align: end;
   }
@@ -802,6 +801,7 @@ p {
 .practice__item {
   position: relative;
   display: grid;
+  align-content: start;
   grid-template-columns: auto 1fr;
   gap: 0.75rem 1.5rem;
   padding: clamp(1.75rem, 1rem + 2.5vw, 3rem) 0;
@@ -860,9 +860,50 @@ p {
   opacity: 0.7;
 }
 
-/* ---------- §03 Field record ---------- */
+/* ---------- §02 Use cases: extras ---------- */
 
-.section--record {
+.practice__area {
+  font-family: var(--f-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  color: var(--ink) !important;
+}
+
+.edge {
+  display: grid;
+  gap: 1rem 4rem;
+  margin-block-start: clamp(3rem, 2rem + 4vw, 6rem);
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  background: var(--ink);
+  color: var(--bone);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: 12rem 1fr;
+  }
+}
+
+.edge__label {
+  font-family: var(--f-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.edge__text {
+  max-width: 52rem;
+  font-size: var(--step-1);
+  font-stretch: 105%;
+  line-height: 1.4;
+
+  em {
+    font-style: normal;
+    color: var(--signal-soft);
+  }
+}
+
+/* ---------- §03 Method ---------- */
+
+.section--method {
   background: var(--night);
   color: var(--bone);
 
@@ -871,191 +912,177 @@ p {
   }
 }
 
-.record {
+.sequence {
+  position: relative;
   display: grid;
-  gap: 3rem 4rem;
-  align-items: start;
-
-  @media (min-width: 60rem) {
-    grid-template-columns: 1.2fr 1fr;
-  }
-}
-
-.record__chart {
-  @media (min-width: 60rem) {
-    position: sticky;
-    top: calc(var(--header-h) + 2rem);
-  }
-
-  svg {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 640 / 300;
-    overflow: visible;
-    border-block-end: 1px solid var(--bone-2);
-  }
-
-  figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin-block-start: 1rem;
-    font-family: var(--f-mono);
-    font-size: var(--step--1);
-    color: var(--bone-2);
-  }
-}
-
-.record__note {
-  margin-inline-start: auto;
-}
-
-.chart__grid line {
-  stroke: var(--rule-dark);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.chart__cap {
-  stroke: var(--signal);
-  stroke-width: 1;
-  stroke-dasharray: 4 6;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.7;
-}
-
-.chart__line {
-  fill: none;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
-}
-
-.chart__line--base {
-  stroke: var(--bone-2);
-  stroke-dasharray: 0.006 0.008;
-}
-
-.chart__line--opt {
-  stroke: var(--signal);
-  stroke-width: 3;
-}
-
-.key {
-  display: inline-block;
-  width: 1.25rem;
-  height: 2px;
-  margin-inline-end: 0.5rem;
-  vertical-align: middle;
-}
-
-.key--base {
-  background: repeating-linear-gradient(90deg, var(--bone-2) 0 3px, transparent 3px 6px);
-}
-
-.key--opt {
-  background: var(--signal);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes draw {
-      from {
-        stroke-dashoffset: 1;
-      }
-      to {
-        stroke-dashoffset: 0;
-      }
-    }
-
-    .chart__line--opt {
-      stroke-dasharray: 1 1;
-      animation: draw linear both;
-      animation-timeline: --chart;
-      animation-range: entry 40% cover 55%;
-    }
-
-    .record__chart {
-      view-timeline: --chart;
-    }
-  }
-}
-
-.steps {
-  display: grid;
+  gap: 0;
   counter-reset: step;
+
+  @media (min-width: 60rem) {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
+  }
 }
 
-.step {
+.sequence__step {
+  position: relative;
   display: grid;
-  grid-template-columns: 3.5rem 1fr;
-  gap: 0.5rem 1rem;
-  padding-block: 1.75rem;
-  border-block-start: 1px solid var(--rule-dark);
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1.75rem 0 2rem 2.5rem;
+  border-inline-start: 1px solid var(--rule-dark);
 
-  &:last-child {
-    border-block-end: 1px solid var(--rule-dark);
+  @media (min-width: 60rem) {
+    padding: 2.25rem 0 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--rule-dark);
+  }
+
+  /* The commissioning "signal" that lights each step as it scrolls into view */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -1px;
+    width: 2px;
+    background: var(--signal);
+    transform-origin: top;
+
+    @media (min-width: 60rem) {
+      inset: -1px 0 auto;
+      width: auto;
+      height: 2px;
+      transform-origin: left;
+    }
   }
 
   h3 {
-    font-size: var(--step-2);
-    font-stretch: 115%;
+    font-size: clamp(1.35rem, 1.05rem + 1vw, 2rem);
+    font-stretch: 108%;
     font-weight: 640;
     line-height: 1;
     letter-spacing: -0.02em;
   }
 
   p {
-    grid-column: 2;
     color: var(--bone-2);
   }
 }
 
-.step__n {
-  grid-row: 1 / span 2;
+.sequence__n {
   font-family: var(--f-mono);
   font-size: var(--step--1);
   color: var(--signal);
-  padding-block-start: 0.35rem;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes signal-x {
+      from {
+        scale: 0 1;
+      }
+    }
+
+    @keyframes signal-y {
+      from {
+        scale: 1 0;
+      }
+    }
+
+    @keyframes step-in {
+      from {
+        opacity: 0.25;
+      }
+    }
+
+    .sequence__step {
+      animation: step-in linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+
+      &::before {
+        animation: signal-y linear both;
+        animation-timeline: view();
+        animation-range: entry 30% cover 45%;
+
+        @media (min-width: 60rem) {
+          animation-name: signal-x;
+        }
+      }
+    }
+  }
+}
+
+.audiences {
+  display: grid;
+  gap: 1.25rem 3rem;
+  margin-block-start: clamp(4rem, 3rem + 4vw, 7rem);
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--bone-2);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: 12rem 1fr;
+  }
+
+  ul {
+    display: grid;
+    gap: 1rem 2.5rem;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  li {
+    color: var(--bone-2);
+  }
+
+  strong {
+    display: block;
+    margin-block-end: 0.2rem;
+    color: var(--bone);
+    font-weight: 620;
+    font-stretch: 108%;
+  }
+}
+
+.audiences__label {
+  font-family: var(--f-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+/* ---------- Stats (About) ---------- */
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 0;
-  margin-block-start: clamp(4rem, 3rem + 5vw, 8rem);
-  border-block-start: 1px solid var(--bone-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--ink);
 }
 
 .stat {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1.75rem 1.5rem 0 0;
+  gap: 0.6rem;
+  padding: 1.25rem 1.25rem 0 0;
 
   dt {
-    max-width: 16rem;
+    max-width: 15rem;
     font-family: var(--f-mono);
     font-size: var(--step--1);
-    color: var(--bone-2);
+    color: var(--ink-2);
   }
 
   dd {
-    font-size: clamp(3rem, 2rem + 4vw, 6rem);
+    font-size: clamp(2.6rem, 1.8rem + 2.6vw, 4.5rem);
     font-stretch: 112%;
     font-weight: 660;
     line-height: 0.9;
     letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
   }
-}
-
-.stat .stat__text {
-  font-size: var(--step-2);
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  text-wrap: balance;
 }
 
 /* ---------- §04 Stage ---------- */
@@ -1704,6 +1731,133 @@ a.talk__row {
 
   &[data-state="error"] {
     color: var(--signal-soft);
+  }
+}
+
+/* ---------- §08 FAQ ---------- */
+
+.section--faq {
+  background: var(--paper-2);
+}
+
+.faq {
+  display: grid;
+  gap: 2rem 5rem;
+
+  @media (min-width: 60rem) {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+}
+
+.faq__list {
+  border-block-start: 1px solid var(--ink);
+}
+
+.faq__item {
+  border-block-end: 1px solid var(--rule);
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.35rem;
+    font-size: var(--step-1);
+    font-stretch: 108%;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    /* Plus that turns into a minus */
+    &::after {
+      content: "";
+      flex: none;
+      width: 0.9rem;
+      height: 0.9rem;
+      background:
+        linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+      transition: rotate 0.3s var(--ease-out);
+    }
+
+    &:hover {
+      color: var(--ink-2);
+    }
+  }
+
+  &[open] summary::after {
+    rotate: 45deg;
+    color: var(--signal);
+  }
+
+  p {
+    max-width: 44rem;
+    padding-block-end: 1.5rem;
+    color: var(--ink-2);
+  }
+}
+
+/* ---------- Contact form extras ---------- */
+
+.form__row {
+  display: grid;
+  gap: 1.75rem 1.5rem;
+
+  @media (min-width: 40rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.chips--check label {
+  font-size: var(--step--1);
+}
+
+/* ---------- Hero node labels ---------- */
+
+.hero__labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+
+  [data-ready] & {
+    opacity: 1;
+  }
+}
+
+.node-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.6rem 0 0 0;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bone);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  will-change: translate;
+
+  &::before {
+    content: "";
+    width: 0.35rem;
+    height: 0.35rem;
+    background: var(--signal);
+  }
+
+  &[hidden] {
+    display: none;
   }
 }
 

@@ -88,3 +88,15 @@ describe("formspreeUrl", () => {
     expect(formspreeUrl("not a url")).toBeNull();
   });
 });
+
+describe("hero constants", () => {
+  it("keep the lightweight controller in sync with the WebGL module", async () => {
+    const controller = readFileSync("src/hero/index.ts", "utf8");
+    const graph = await import("../src/hero/org-graph");
+    for (const name of graph.NODES) expect(controller).toContain(`"${name}"`);
+    expect(controller).toContain(`const EDGE_COUNT = ${graph.EDGE_COUNT};`);
+    // The controller duplicates the edge timing; both must use the same formula.
+    expect(controller).toContain("const edgeOnAt = (i: number) => 0.08 + i * 0.075 + 0.07;");
+    for (let i = 0; i < graph.EDGE_COUNT; i++) expect(graph.edgeOnAt(i)).toBeCloseTo(0.08 + i * 0.075 + 0.07);
+  });
+});

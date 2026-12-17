@@ -11,7 +11,7 @@ export function initHeader(): void {
   if (!header || !menu) return;
 
   const darkSections = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-hero], .section--record, .section--contact, .site-footer"),
+    document.querySelectorAll<HTMLElement>("[data-hero], .section--method, .section--contact, .site-footer"),
   );
   const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
   const targets = links
