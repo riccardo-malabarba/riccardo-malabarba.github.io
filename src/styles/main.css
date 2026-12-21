@@ -1201,6 +1201,48 @@ p {
   }
 }
 
+/* Frameworks: proven starting points, tailored to each company. */
+.frameworks {
+  display: grid;
+  gap: 1.25rem 3rem;
+  margin-block-start: clamp(4rem, 3rem + 4vw, 7rem);
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--bone-2);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: 12rem 1fr;
+  }
+
+  p:not(.audiences__label) {
+    max-width: 62ch;
+    color: var(--bone-2);
+  }
+
+  strong {
+    color: var(--bone);
+    font-weight: 620;
+  }
+
+  + .audiences {
+    margin-block-start: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+}
+
+.frameworks__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+
+  li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--signal);
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    color: var(--bone);
+  }
+}
+
 .audiences__label {
   font-family: var(--f-mono);
   font-size: var(--step--1);
