@@ -901,19 +901,6 @@ p {
     grid-column: 2;
   }
 
-  /* The fifth area, data, runs under all the others: full width. */
-  &.practice__item--base {
-    @media (min-width: 56rem) {
-      grid-column: 1 / -1;
-      padding-inline: 0;
-      border-inline-start: 0;
-
-      > p:not(.practice__area, .practice__tags) {
-        max-width: 60ch;
-      }
-    }
-  }
-
   h3 {
     font-size: var(--step-2);
     font-stretch: 110%;
