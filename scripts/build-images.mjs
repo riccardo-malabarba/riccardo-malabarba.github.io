@@ -15,13 +15,6 @@ const jobs = [
     widths: [480, 960],
   },
   {
-    name: "caio-award-2025",
-    src: "assets-src/caio-award-2025.png",
-    // The source is a screenshot with a carousel arrow on the left edge: crop it out.
-    crop: { left: 0.18, top: 0, width: 0.64, height: 1 },
-    widths: [480, 820],
-  },
-  {
     name: "premio-leonardo-2021",
     src: "assets-src/premio-leonardo-2021.jpg",
     widths: [480, 800],

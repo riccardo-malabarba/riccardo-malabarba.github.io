@@ -1,5 +1,5 @@
 /**
- * EN/IT switch. The inline script in each page's <head> sends first-time
+ * EN/IT/ES switch. The inline script in each page's <head> sends first-time
  * visitors to the version matching their browser language; a click here
  * stores an explicit choice, which then wins over the browser setting.
  * The section anchor is kept, so switching mid-page stays on the same section.

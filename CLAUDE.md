@@ -11,12 +11,12 @@ Purpose: position him as an AI adoption expert (advisory, training, talks), with
 
 Vite + vanilla TypeScript, no UI framework. Rebuilt from scratch in Dec 2026 (the old React/shadcn/Lovable site is in git history).
 
-- `index.html` (English, `/`) and `it/index.html` (Italian, `/it/`): all page content as static, semantic HTML, one commented block per section (hero, §01 Approach … §09 Contact). Both are Vite build inputs and share every script, style and image. **Any content change goes in both files**; tests check they keep the same ids, form fields, talks, figures and images.
-- Language: an inline script in each `<head>` sends first-time visitors whose browser's main language is Italian to `/it/`; the EN/IT switch (`src/ui/lang-switch.ts`) stores an explicit choice in `localStorage.lang`, which wins. Strings written by scripts (hero labels and states, form messages) are in tables picked via `src/i18n.ts`.
+- `index.html` (English, `/`), `it/index.html` (Italian, `/it/`) and `es/index.html` (Spanish, `/es/`): all page content as static, semantic HTML, one commented block per section (hero, §01 Approach … §09 Contact). Both are Vite build inputs and share every script, style and image. **Any content change goes in all three files**; tests check they keep the same ids, form fields, use cases, talks, figures, images and language script.
+- Language: the same inline script in each `<head>` (only `var here` differs) sends first-time visitors to `/` whose browser's main language is Italian or Spanish to `/it/` or `/es/`; the EN/IT/ES switch (`src/ui/lang-switch.ts`) stores an explicit choice in `localStorage.lang`, which wins. Strings written by scripts (hero labels and states, form messages) are in tables picked via `src/i18n.ts`.
 - `src/main.ts`: entry; imports fonts and CSS, wires the modules below.
-- `src/hero/graph-data.ts`: the hero graph as plain data (no three.js): six teams, three systems (CRM, ERP, PLM), 12 links in connection order, `edgeOnAt` and `literacyAt`. Teams link only through systems; a test enforces it.
+- `src/hero/graph-data.ts`: the hero graph as plain data (no three.js): six teams, three systems (CRM, ERP, PLM) with their start positions above the wheel, 12 links in connection order, `arrivalAt`/`nodeAt` (systems coming down into place), `edgeOnAt` and `literacyAt`. Teams link only through systems; a test enforces it.
 - `src/hero/index.ts`: scroll progress → `--p` CSS variable, HUD readouts (state, AI-literate %, links), HTML node labels; lazy-imports three.js.
-- `src/hero/org-graph.ts`: the WebGL "org graph" (custom shaders): teams are clouds of people, systems are dotted wireframe cubes. As the hero scrolls, links turn from bouncing grey packets into orange flows and people turn orange as they become AI-literate. Camera framing adapts to aspect ratio (graph on the right on wide screens, fitted above the headline on portrait). Respects `prefers-reduced-motion` (still frame) and pauses offscreen.
+- `src/hero/org-graph.ts`: the WebGL "org graph" (custom shaders): teams are clouds of people, systems are dotted wireframe cubes. Node positions are a uniform array updated every frame, so links follow moving systems. As the hero scrolls, the systems come down from a row above the teams into the wheel, then links turn from bouncing grey packets into orange flows and people turn orange as they become AI-literate. Camera framing adapts to aspect ratio (graph on the right on wide screens, fitted above the headline on portrait). Respects `prefers-reduced-motion` (still frame) and pauses offscreen.
 - `src/ui/`: header (tone over dark sections, active link, popover menu on narrow screens), effects (word split, counters, topic links), contact form (Formspree).
 - `src/styles/main.css`: design tokens at the top. Palette: paper `#edeae4`, ink `#121212`, night `#0d0e0e`, signal orange `#ff5b1a`. Fonts: Archivo variable (uses the `font-stretch` width axis) + IBM Plex Mono.
 - Scroll-driven animations are progressive enhancement inside `@supports ((animation-timeline: view()) and (animation-range: entry))` plus `prefers-reduced-motion: no-preference`; there is no JS fallback by design.
@@ -39,5 +39,6 @@ Use npm (CI runs `npm ci` on Node 22).
 ## Gotchas
 
 - Don't put a `transform`/`rotate`/`scale` on an element that contains a stretched-link `::after`: a transform makes it the containing block and breaks the hit area. Talk rows are whole-row `<a class="talk__row">` links for this reason.
-- Keep the talks list newest first, in both languages; the test suite checks it.
-- Italian runs longer: the hero title has its own `:lang(it)` size so it clears the graph.
+- Keep the talks list newest first, in every language; the test suite checks it.
+- Italian and Spanish run longer: the hero title has its own `:lang(it)`/`:lang(es)` size so it clears the graph.
+- The CAIO Award is a CSS-drawn plaque (`.award__plaque`), not a photo.

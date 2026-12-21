@@ -355,8 +355,13 @@ p {
     gap: 0.5rem;
   }
 
+  .wordmark {
+    gap: 0.5rem;
+    font-size: 0.92rem;
+  }
+
   .lang-switch a {
-    min-width: 1.9rem;
+    min-width: 1.65rem;
   }
 
   .menu-button {
@@ -615,7 +620,8 @@ p {
   text-wrap: balance;
 
   /* Italian runs longer ("ingegnerizzata"): smaller, and never wider than the screen */
-  &:lang(it) {
+  &:lang(it),
+  &:lang(es) {
     max-width: 15ch;
     font-size: min(var(--step-4) * 0.74, 9.5svh, 10.4vw);
   }
@@ -731,7 +737,8 @@ p {
 .hud--tl {
   inset-inline-start: 0;
 
-  @media (max-height: 44rem) {
+  /* Short screens and phones: the systems row starts up here */
+  @media (max-height: 44rem), (max-width: 40rem) {
     display: none;
   }
 }
@@ -892,6 +899,19 @@ p {
 
   > :not(.practice__code) {
     grid-column: 2;
+  }
+
+  /* The fifth area, data, runs under all the others: full width. */
+  &.practice__item--base {
+    @media (min-width: 56rem) {
+      grid-column: 1 / -1;
+      padding-inline: 0;
+      border-inline-start: 0;
+
+      > p:not(.practice__area, .practice__tags) {
+        max-width: 60ch;
+      }
+    }
   }
 
   h3 {
@@ -1426,7 +1446,8 @@ a.talk__row {
   gap: 0.6rem;
 
   picture,
-  .award__plate {
+  .award__plate,
+  .award__plaque {
     display: block;
     aspect-ratio: 4 / 3;
     margin-block-end: 0.75rem;
@@ -1484,6 +1505,83 @@ a.talk__row {
     color: var(--signal);
     font-weight: 300;
   }
+}
+
+/* The CAIO Award plaque, drawn: brass plate in a navy velvet case. */
+.award__plaque {
+  display: grid !important;
+  padding: 9% 10%;
+  background:
+    radial-gradient(120% 90% at 30% 20%, #26325a 0%, #141b33 60%, #0c1124 100%) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.plaque {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 0.55em;
+  padding: 1.2em;
+  border: 1px solid #7d5f27;
+  background:
+    linear-gradient(115deg, transparent 0 40%, rgb(255 255 255 / 0.28) 47%, transparent 56%),
+    linear-gradient(135deg, #a8843c 0%, #e8cf8a 28%, #c4a052 52%, #f0dc9e 74%, #9d7a35 100%);
+  box-shadow:
+    inset 0 0 0 5px rgb(255 255 255 / 0.12),
+    inset 0 0 0 6px rgb(90 62 20 / 0.45),
+    0 0.4em 1.2em rgb(0 0 0 / 0.45);
+  color: #3b2a0e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.7rem, 0.45rem + 0.9vw, 1.05rem);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 0.55);
+
+  /* the four screws */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.55em;
+    background:
+      radial-gradient(circle, #6e5222 0 2.5px, transparent 3px) top left / 8px 8px no-repeat,
+      radial-gradient(circle, #6e5222 0 2.5px, transparent 3px) top right / 8px 8px no-repeat,
+      radial-gradient(circle, #6e5222 0 2.5px, transparent 3px) bottom left / 8px 8px no-repeat,
+      radial-gradient(circle, #6e5222 0 2.5px, transparent 3px) bottom right / 8px 8px no-repeat;
+  }
+}
+
+.plaque__brand {
+  font-family: var(--f-sans);
+  font-size: 1.55em;
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+
+  span {
+    font-size: 0.42em;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+}
+
+.plaque__title {
+  font-size: 1.15em;
+  line-height: 1.25;
+}
+
+.plaque__name {
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.plaque__foot {
+  font-size: 0.62em;
+  letter-spacing: 0.14em;
+  opacity: 0.8;
 }
 
 /* ---------- §06 Work with me ---------- */

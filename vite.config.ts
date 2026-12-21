@@ -10,7 +10,7 @@ export default defineConfig({
     target: "es2022",
     rollupOptions: {
       // One page per language; both share the same scripts, styles and images.
-      input: { en: page("index.html"), it: page("it/index.html") },
+      input: { en: page("index.html"), it: page("it/index.html"), es: page("es/index.html") },
       output: {
         // three.js is lazy-loaded by the hero: keep it in its own cacheable chunk.
         manualChunks: { three: ["three"] },

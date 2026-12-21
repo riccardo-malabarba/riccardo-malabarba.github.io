@@ -4,7 +4,8 @@
     <loc>https://riccardo-malabarba.github.io/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://riccardo-malabarba.github.io/" />
     <xhtml:link rel="alternate" hreflang="it" href="https://riccardo-malabarba.github.io/it/" />
-    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riccardo-malabarba.github.io/es/" />
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -12,7 +13,17 @@
     <loc>https://riccardo-malabarba.github.io/it/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://riccardo-malabarba.github.io/" />
     <xhtml:link rel="alternate" hreflang="it" href="https://riccardo-malabarba.github.io/it/" />
-    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riccardo-malabarba.github.io/es/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://riccardo-malabarba.github.io/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riccardo-malabarba.github.io/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://riccardo-malabarba.github.io/it/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://riccardo-malabarba.github.io/es/" />
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>

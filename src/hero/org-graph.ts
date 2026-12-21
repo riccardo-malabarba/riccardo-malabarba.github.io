@@ -4,8 +4,12 @@
  * reach each other through the systems, along curved links that work
  * packets travel on.
  *
- * progress = 0 → siloed: links barely visible, packets leave and bounce back
- * halfway (handoffs that never land), nobody uses AI.
+ * progress = 0 → siloed: the systems float above the teams, links barely
+ * visible, packets leave and bounce back (handoffs that never land), nobody
+ * uses AI. Early in the scroll the systems come down into the wheel.
+ *
+ * Node positions live in a uniform array (uNodes), updated every frame, so
+ * links and packets follow the systems as they move.
  * progress = 1 → connected: one link after another switches on, packets
  * complete their trips in the signal colour, and the people in each team
  * light up one by one as they become AI-literate.
@@ -24,7 +28,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { EDGE_RAMP, EDGE_START, EDGE_STEP, EDGES, NODES, literacyAt } from "./graph-data";
+import { EDGE_RAMP, EDGE_START, EDGE_STEP, EDGES, NODES, literacyAt, nodeAt } from "./graph-data";
 
 export interface FrameInfo {
   progress: number;
@@ -47,12 +51,25 @@ const TEAM_POINTS = 760;
 const CUBE_EDGE_POINTS = 14; // points along each of a system cube's 12 edges
 const FLOW_POINTS_PER_EDGE = 280;
 
-/** Control point of the curve between two nodes: a gentle sideways bow, towards the viewer. */
-function controlPoint(a: Vector3, b: Vector3): Vector3 {
-  const mid = a.clone().add(b).multiplyScalar(0.5);
-  const side = new Vector3(-(b.y - a.y), b.x - a.x, 0).normalize().multiplyScalar(0.14);
-  return mid.add(side).add(new Vector3(0, 0, 0.22));
-}
+/** GLSL shared by points and lines: node lookup and the curve between two nodes. */
+const graphGlsl = /* glsl */ `
+  uniform vec3 uNodes[${NODES.length}];
+
+  vec3 node(float i) {
+    return uNodes[int(i + 0.5)];
+  }
+
+  // Control point of the curve between two nodes: a gentle sideways bow, towards the viewer.
+  vec3 ctrl(vec3 a, vec3 b) {
+    vec2 d = b.xy - a.xy;
+    vec2 side = normalize(vec2(-d.y, d.x) + 1e-5) * 0.14;
+    return (a + b) * 0.5 + vec3(side, 0.22);
+  }
+
+  vec3 curve(vec3 a, vec3 m, vec3 b, float t) {
+    return mix(mix(a, m, t), mix(m, b, t), t);
+  }
+`;
 
 const on = (edge: string) => /* glsl */ `smoothstep(${EDGE_START.toFixed(3)} + ${edge} * ${EDGE_STEP.toFixed(3)},
   ${(EDGE_START + EDGE_RAMP).toFixed(3)} + ${edge} * ${EDGE_STEP.toFixed(3)}, uProgress)`;
@@ -66,10 +83,10 @@ const pointsVertex = /* glsl */ `
   uniform vec3 uBone;
   uniform vec3 uSignal;
   uniform vec3 uSoft;
+  ${graphGlsl}
 
-  attribute vec3 aFrom;
-  attribute vec3 aTo;
-  attribute vec3 aMid;
+  attribute float aA;      // node index (the start node, for packets)
+  attribute float aB;      // packets: node index at the other end
   attribute vec3 aOffset;
   attribute float aKind;   // 0 = a person in a team, 1 = work packet on a link, 2 = part of a system
   attribute float aEdge;
@@ -98,7 +115,7 @@ const pointsVertex = /* glsl */ `
     if (aKind < 0.5) {
       vec3 o = rotY(aOffset, uTime * (0.12 + aSeed * 0.18));
       o *= 1.0 + 0.05 * sin(uTime * 1.2 + aSeed * 30.0);
-      pos = aFrom + o;
+      pos = node(aA) + o;
       // Each person has a threshold; as literacy grows they switch on, one by one.
       float lit = smoothstep(aPhase, aPhase + 0.05, uLiteracy * 1.05);
       vAlpha = 0.3 + 0.2 * uProgress - 0.06 * lit;
@@ -109,8 +126,10 @@ const pointsVertex = /* glsl */ `
       float cycle = fract(uTime * (0.09 + aSeed * 0.07) + aPhase);
       float bounce = 0.34 * (1.0 - abs(2.0 * cycle - 1.0)); // out, and back again
       float t = mix(bounce, cycle, on);
-      vec3 mid = aMid + aOffset * 0.5;
-      pos = mix(mix(aFrom, mid, t), mix(mid, aTo, t), t) + aOffset * 0.22 * sin(3.14159 * t);
+      vec3 a = node(aA);
+      vec3 b = node(aB);
+      vec3 mid = ctrl(a, b) + aOffset * 0.5;
+      pos = curve(a, mid, b, t) + aOffset * 0.22 * sin(3.14159 * t);
       float ends = smoothstep(0.0, 0.07, t) * smoothstep(1.0, 0.9, t);
       // Broken handoffs: faint, bone-coloured packets that turn back. Connected: signal orange.
       vAlpha = mix(0.16 * smoothstep(0.0, 0.05, t), 0.95 * ends, on);
@@ -118,7 +137,7 @@ const pointsVertex = /* glsl */ `
       size = 1.1 + on * 0.25;
     } else {
       // Systems: rigid wireframe cubes turning slowly, structured where teams are organic.
-      pos = aFrom + rotY(rotX(aOffset, 0.5), uTime * 0.16 + aPhase);
+      pos = node(aA) + rotY(rotX(aOffset, 0.5), uTime * 0.16 + aPhase);
       vAlpha = 0.7 + 0.3 * uProgress;
       vColor = uBone;
       size = 1.2;
@@ -144,11 +163,17 @@ const pointsFragment = /* glsl */ `
 
 const linesVertex = /* glsl */ `
   uniform float uProgress;
+  ${graphGlsl}
+  attribute float aA;
+  attribute float aB;
+  attribute float aT;
   attribute float aEdge;
   varying float vOn;
   void main() {
     vOn = ${on("aEdge")};
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec3 a = node(aA);
+    vec3 b = node(aB);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(curve(a, ctrl(a, b), b, aT), 1.0);
   }
 `;
 
@@ -161,13 +186,12 @@ const linesFragment = /* glsl */ `
   }
 `;
 
-function buildPoints(nodes: Vector3[]): BufferGeometry {
+function buildPoints(): BufferGeometry {
   const teams = NODES.filter((n) => n.kind === "team").length;
   const count =
     teams * TEAM_POINTS + (NODES.length - teams) * 12 * CUBE_EDGE_POINTS + EDGES.length * FLOW_POINTS_PER_EDGE;
-  const from = new Float32Array(count * 3);
-  const to = new Float32Array(count * 3);
-  const mid = new Float32Array(count * 3);
+  const nodeA = new Float32Array(count);
+  const nodeB = new Float32Array(count);
   const offset = new Float32Array(count * 3);
   const kind = new Float32Array(count);
   const edge = new Float32Array(count);
@@ -187,12 +211,12 @@ function buildPoints(nodes: Vector3[]): BufferGeometry {
   };
 
   let i = 0;
-  nodes.forEach((n, ni) => {
-    if (NODES[ni].kind === "team") {
+  NODES.forEach((n, ni) => {
+    if (n.kind === "team") {
       for (let k = 0; k < TEAM_POINTS; k++, i++) {
         const [x, y, z] = randDir();
         const r = 0.27 * (0.25 + 0.75 * Math.pow(rand(), 0.45));
-        from.set([n.x, n.y, n.z], i * 3);
+        nodeA[i] = ni;
         offset.set([x * r, y * r * 0.85, z * r], i * 3);
         kind[i] = 0;
         phase[i] = rand(); // literacy threshold
@@ -207,7 +231,7 @@ function buildPoints(nodes: Vector3[]): BufferGeometry {
             for (let k = 0; k < CUBE_EDGE_POINTS; k++, i++) {
               const t = (k / (CUBE_EDGE_POINTS - 1)) * 2 * h - h;
               const o = axis === 0 ? [t, u, v] : axis === 1 ? [u, t, v] : [u, v, t];
-              from.set([n.x, n.y, n.z], i * 3);
+              nodeA[i] = ni;
               offset.set(o, i * 3);
               kind[i] = 2;
               phase[i] = ni * 1.7;
@@ -219,13 +243,9 @@ function buildPoints(nodes: Vector3[]): BufferGeometry {
   EDGES.forEach(([a, b], ei) => {
     for (let k = 0; k < FLOW_POINTS_PER_EDGE; k++, i++) {
       // Half the packets travel each way.
-      const [p, q] = k % 2 ? [nodes[a], nodes[b]] : [nodes[b], nodes[a]];
+      [nodeA[i], nodeB[i]] = k % 2 ? [a, b] : [b, a];
       const [x, y, z] = randDir();
       const r = 0.1 * Math.sqrt(rand());
-      const m = controlPoint(p, q);
-      from.set([p.x, p.y, p.z], i * 3);
-      to.set([q.x, q.y, q.z], i * 3);
-      mid.set([m.x, m.y, m.z], i * 3);
       offset.set([x * r, y * r, z * r], i * 3);
       kind[i] = 1;
       edge[i] = ei;
@@ -235,10 +255,9 @@ function buildPoints(nodes: Vector3[]): BufferGeometry {
   });
 
   const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(from.slice(), 3)); // bounds only
-  g.setAttribute("aFrom", new BufferAttribute(from, 3));
-  g.setAttribute("aTo", new BufferAttribute(to, 3));
-  g.setAttribute("aMid", new BufferAttribute(mid, 3));
+  g.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3)); // placed in the shader
+  g.setAttribute("aA", new BufferAttribute(nodeA, 1));
+  g.setAttribute("aB", new BufferAttribute(nodeB, 1));
   g.setAttribute("aOffset", new BufferAttribute(offset, 3));
   g.setAttribute("aKind", new BufferAttribute(kind, 1));
   g.setAttribute("aEdge", new BufferAttribute(edge, 1));
@@ -247,25 +266,25 @@ function buildPoints(nodes: Vector3[]): BufferGeometry {
   return g;
 }
 
-function buildLines(nodes: Vector3[]): BufferGeometry {
+function buildLines(): BufferGeometry {
   const SEG = 48;
-  const pos: number[] = [];
+  const a: number[] = [];
+  const b: number[] = [];
+  const t: number[] = [];
   const edgeIdx: number[] = [];
-  const at = (a: Vector3, mid: Vector3, b: Vector3, t: number) =>
-    a.clone().lerp(mid, t).lerp(mid.clone().lerp(b, t), t);
   EDGES.forEach(([ai, bi], ei) => {
-    const a = nodes[ai];
-    const b = nodes[bi];
-    const mid = controlPoint(a, b);
     for (let k = 0; k < SEG; k++) {
-      const p = at(a, mid, b, k / SEG);
-      const q = at(a, mid, b, (k + 1) / SEG);
-      pos.push(p.x, p.y, p.z, q.x, q.y, q.z);
+      a.push(ai, ai);
+      b.push(bi, bi);
+      t.push(k / SEG, (k + 1) / SEG);
       edgeIdx.push(ei, ei);
     }
   });
   const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute("position", new BufferAttribute(new Float32Array(a.length * 3), 3)); // placed in the shader
+  g.setAttribute("aA", new BufferAttribute(new Float32Array(a), 1));
+  g.setAttribute("aB", new BufferAttribute(new Float32Array(b), 1));
+  g.setAttribute("aT", new BufferAttribute(new Float32Array(t), 1));
   g.setAttribute("aEdge", new BufferAttribute(new Float32Array(edgeIdx), 1));
   return g;
 }
@@ -277,7 +296,7 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
   const target = new Vector3();
-  const nodes = NODES.map((n) => new Vector3(...n.at));
+  const nodes = NODES.map((_, i) => new Vector3(...nodeAt(i, 0)));
 
   const colors = {
     uBone: { value: new Color(0xebe6dc) },
@@ -288,6 +307,7 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     uTime: { value: 0 },
     uProgress: { value: 0 },
     uLiteracy: { value: 0 },
+    uNodes: { value: nodes },
     uPixelRatio: { value: 1 },
     uSize: { value: 15 },
     ...colors,
@@ -303,16 +323,17 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
   const linesMaterial = new ShaderMaterial({
     vertexShader: linesVertex,
     fragmentShader: linesFragment,
-    uniforms: { uProgress: uniforms.uProgress, ...colors },
+    uniforms: { uProgress: uniforms.uProgress, uNodes: uniforms.uNodes, ...colors },
     transparent: true,
     depthWrite: false,
   });
 
-  const pointsGeometry = buildPoints(nodes);
-  const linesGeometry = buildLines(nodes);
+  const pointsGeometry = buildPoints();
+  const linesGeometry = buildLines();
   const points = new Points(pointsGeometry, pointsMaterial);
   points.frustumCulled = false;
   const lines = new LineSegments(linesGeometry, linesMaterial);
+  lines.frustumCulled = false;
   scene.add(lines, points);
 
   let targetProgress = 0;
@@ -344,7 +365,7 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     // Portrait: back off until the whole wheel fits the width, and keep it in the upper part of the stage.
     const halfTan = Math.tan(((camera.fov / 2) * Math.PI) / 180);
     distance = wide ? 8.4 : Math.max(8, 2.9 / (halfTan * camera.aspect));
-    target.set(wide ? -1.25 : 0, wide ? 0.02 : -0.4 * distance * halfTan, 0);
+    target.set(wide ? -1.25 : 0, wide ? 0.02 : -0.45 * distance * halfTan, 0);
     if (!running) render();
   }
 
@@ -359,7 +380,11 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
       target.y + r * Math.sin(elevation),
       target.z + r * Math.cos(elevation) * Math.cos(azimuth),
     );
-    camera.lookAt(target);
+    // While the systems wait above the wheel, look a little higher so the whole row is in frame.
+    const s = Math.min(1, p / 0.22);
+    const lift = 0.45 * (1 - s * s * (3 - 2 * s));
+    camera.position.y += lift;
+    camera.lookAt(target.x, target.y + lift, target.z);
     camera.updateMatrixWorld();
   }
 
@@ -379,6 +404,7 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
   function render() {
     uniforms.uProgress.value = progress;
     uniforms.uLiteracy.value = literacyAt(progress);
+    nodes.forEach((n, i) => n.set(...nodeAt(i, progress)));
     uniforms.uTime.value = time;
     placeCamera();
     renderer.render(scene, camera);

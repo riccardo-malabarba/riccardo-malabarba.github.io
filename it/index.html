@@ -6,20 +6,24 @@
     <title>Riccardo Malabarba — Adozione dell'AI per aziende industriali ed energetiche</title>
     <meta
       name="description"
-      content="Riccardo Malabarba aiuta le aziende industriali ed energetiche ad adottare l'AI dove ripaga: team commerciali, gare e offerte, operations tra ERP e CRM, e formazione per ruolo per le persone che la fanno funzionare."
+      content="Riccardo Malabarba aiuta le aziende industriali ed energetiche ad adottare dati e AI dove ripagano: team commerciali, gare e offerte, operations tra ERP e CRM, piattaforme dati e formazione per ruolo per le persone che li fanno funzionare."
     />
     <meta name="author" content="Riccardo Malabarba" />
     <meta name="theme-color" content="#0d0e0e" />
     <link rel="canonical" href="https://riccardo-malabarba.github.io/it/" />
     <link rel="alternate" hreflang="en" href="https://riccardo-malabarba.github.io/" />
     <link rel="alternate" hreflang="it" href="https://riccardo-malabarba.github.io/it/" />
+    <link rel="alternate" hreflang="es" href="https://riccardo-malabarba.github.io/es/" />
     <link rel="alternate" hreflang="x-default" href="https://riccardo-malabarba.github.io/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       document.documentElement.classList.add("js");
-      // Who chose English with the EN/IT switch goes back to it.
+      // Language: a choice made with the EN/IT/ES switch wins; otherwise a first visit to "/" follows the browser.
       try {
-        if (localStorage.getItem("lang") === "en") location.replace("/" + location.search + location.hash);
+        var here = "it", paths = { en: "/", it: "/it/", es: "/es/" };
+        var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2).toLowerCase();
+        var want = localStorage.getItem("lang") || (here === "en" ? nav : here);
+        if (paths.hasOwnProperty(want) && want !== here) location.replace(paths[want] + location.search + location.hash);
       } catch (e) {}
     </script>
 
@@ -27,6 +31,7 @@
     <meta property="og:site_name" content="Riccardo Malabarba" />
     <meta property="og:locale" content="it_IT" />
     <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
     <meta property="og:url" content="https://riccardo-malabarba.github.io/it/" />
     <meta property="og:title" content="Riccardo Malabarba — L'adozione dell'AI, ingegnerizzata per l'industria" />
     <meta
@@ -50,6 +55,7 @@
         "knowsAbout": [
           "Adozione dell'AI",
           "Formazione e alfabetizzazione AI",
+          "Strategia e piattaforme dati",
           "AI per i team commerciali",
           "Gare e offerte",
           "Integrazione ERP e CRM",
@@ -82,6 +88,7 @@
           <p class="lang-switch">
             <a href="/" hreflang="en" lang="en" data-lang-switch="en"><span class="visually-hidden">English</span><span aria-hidden="true">EN</span></a>
             <a href="/it/" hreflang="it" lang="it" aria-current="true" data-lang-switch="it"><span class="visually-hidden">Italiano</span><span aria-hidden="true">IT</span></a>
+            <a href="/es/" hreflang="es" lang="es" data-lang-switch="es"><span class="visually-hidden">Español</span><span aria-hidden="true">ES</span></a>
           </p>
           <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
             <span class="menu-button__icon" aria-hidden="true"></span>
@@ -91,7 +98,7 @@
             <li><a href="#approach">Approccio</a></li>
             <li><a href="#use-cases">Casi d'uso</a></li>
             <li><a href="#method">Metodo</a></li>
-            <li><a href="#stage">Interventi</a></li>
+            <li><a href="#stage">Eventi pubblici</a></li>
             <li><a href="#about">Chi sono</a></li>
             <li><a class="site-menu__cta" href="#contact">Lavoriamo insieme</a></li>
           </ul>
@@ -116,7 +123,7 @@
               <span data-hud-mode>Connessa</span>
             </p>
             <div class="hud hud--br">
-              <span>Alfabetizzazione AI</span>
+              <span>Formazione AI</span>
               <span data-hud-literacy>100%</span>
               <span>Passaggi connessi</span>
               <span class="hud__big" data-hud-count>12/12</span>
@@ -125,16 +132,16 @@
           </div>
 
           <div class="hero__content">
-            <p class="eyebrow">Riccardo Malabarba · Adozione dell'AI per industria ed energia</p>
+            <p class="eyebrow">Riccardo Malabarba · Adozione dell'AI per le aziende</p>
             <h1 class="hero__title" id="hero-title">L'adozione dell'AI, <em>ingegnerizzata</em> per l'industria.</h1>
             <div class="hero__leads">
               <p class="hero__lead hero__lead--a">
-                Aiuto le aziende industriali ed energetiche a mettere l'AI al lavoro dove ripaga: nelle vendite, nelle
+                Aiuto le aziende industriali ed energetiche a mettere dati e AI al lavoro dove ripagano: nelle vendite, nelle
                 gare e nelle offerte, nelle operations e nel lavoro quotidiano delle persone che le fanno funzionare.
               </p>
               <p class="hero__lead hero__lead--b">
                 Il collo di bottiglia raramente è il modello. Sono i passaggi tra un reparto e l'altro, i dati bloccati
-                in ERP e CRM, le persone che devono cambiare modo di lavorare. <strong>È da lì che parto.</strong>
+                nei sistemi, le persone che devono cambiare modo di lavorare. <strong>È da lì che parto.</strong>
               </p>
             </div>
             <p class="hero__scroll" aria-hidden="true"><span class="hero__scroll-line"></span>Scorri per connettere</p>
@@ -157,7 +164,7 @@
               <h3>Le persone sono il collo di bottiglia, e la leva.</h3>
               <p>
                 Gran parte del valore dell'AI dipende da quanto le persone cambiano il modo in cui lavorano.
-                Formazione per ruolo, champion in ogni team e risultati rapidi e visibili fanno per l'adozione più di
+                Formazione per ruolo, esperti AI in ogni team e risultati rapidi e visibili fanno per l'adozione più di
                 qualsiasi nuova licenza.
               </p>
             </li>
@@ -187,9 +194,9 @@
         <div class="container">
           <p class="section-label"><span>§02</span><span>Casi d'uso</span></p>
           <div class="split-head">
-            <h2 class="section-title" id="use-cases-title">Dove l'AI ripaga in un'azienda industriale.</h2>
+            <h2 class="section-title" id="use-cases-title">Dove l'AI si ripaga in una realtà industriale.</h2>
             <p class="section-intro">
-              Quattro aree con ritorni rapidi e misurabili. Nessuna parte da un modello. Tutte partono da un processo e
+              Cinque aree con ritorni rapidi e misurabili. Nessuna parte da un modello. Tutte partono da un processo e
               dalle persone che ci lavorano.
             </p>
           </div>
@@ -237,13 +244,24 @@
               </p>
               <p class="practice__tags">AI literacy · Percorsi per ruolo · Champion · Change management</p>
             </li>
+            <li class="practice__item practice__item--base reveal">
+              <span class="practice__code">E</span>
+              <p class="practice__area">Dati e piattaforme</p>
+              <h3>I dati sono il carburante dell'AI.</h3>
+              <p>
+                Ogni caso d'uso qui sopra funziona grazie ai dati: una strategia dei dati legata al business, una
+                governance con responsabili chiari, una piattaforma dati moderna in cloud e anagrafiche pulite in ERP e
+                CRM. L'ho costruito dall'inizio alla fine, dalla roadmap a una governance che supera gli audit.
+              </p>
+              <p class="practice__tags">Strategia dei dati · Data governance · Piattaforme dati in cloud · Anagrafiche · Qualità dei dati</p>
+            </li>
           </ul>
 
           <aside class="edge reveal" aria-label="Cosa fa la differenza">
             <p class="edge__label">La differenza</p>
             <p class="edge__text">
-              Sono un ingegnere che ha passato dieci anni dentro un gruppo industriale. Parlo la lingua della
-              <mark>direzione</mark> e quella dell'<mark>impianto</mark>: asset, sicurezza, turni, margini. Per questo è
+              Sono un ingegnere che ha passato dieci anni nel settore industriale e dell'energia. Fornisco indicazioni sulla
+              <mark>strategia</mark> vivendo la realtà dell'<mark>impianto</mark>: asset, sicurezza, turni, margini. Per questo è
               molto più facile portare commerciale, ingegneria, operations e IT allo stesso tavolo.
             </p>
             <div class="dim" aria-hidden="true">
@@ -437,10 +455,14 @@
 
           <ul class="awards">
             <li class="award reveal">
-              <picture>
-                <source type="image/avif" srcset="/images/caio-award-2025-480.avif 480w, /images/caio-award-2025-820.avif 820w" sizes="(min-width: 60rem) 28vw, 90vw" />
-                <img src="/images/caio-award-2025-480.webp" srcset="/images/caio-award-2025-480.webp 480w, /images/caio-award-2025-820.webp 820w" sizes="(min-width: 60rem) 28vw, 90vw" width="480" height="469" loading="lazy" alt="Riccardo Malabarba con la targa del CAIO Award alla cerimonia di iKN Italy" />
-              </picture>
+              <div class="award__plaque" aria-hidden="true">
+                <div class="plaque">
+                  <span class="plaque__brand">iKN <span>Award</span></span>
+                  <span class="plaque__title">Best AI Leader<br />Under 35</span>
+                  <span class="plaque__name">Riccardo Malabarba</span>
+                  <span class="plaque__foot">CAIO Award · Milano 2025</span>
+                </div>
+              </div>
               <p class="award__year">2025</p>
               <h3 lang="en">Best AI Leader Under 35</h3>
               <p>CAIO Award, iKN Italy — alla conferenza Chief AI Officer di Milano.</p>
@@ -475,10 +497,11 @@
           <ul class="offers">
             <li class="offer reveal">
               <p class="offer__kind">Consulenza</p>
-              <h3>Una roadmap AI che le vostre operations possono davvero gestire.</h3>
+              <h3>Una roadmap di dati e AI che le vostre operations possono davvero gestire.</h3>
               <p>
-                Selezione e priorità dei casi d'uso, revisione di processi e dati tra ERP e CRM, un secondo parere sulle
-                proposte dei fornitori e supporto alla direzione nelle decisioni chiave sull'AI.
+                Selezione e priorità dei casi d'uso, strategia e governance dei dati, revisione di processi e dati tra
+                ERP e CRM, un secondo parere sulle proposte di fornitori e piattaforme e supporto alla direzione nelle
+                decisioni chiave su dati e AI.
               </p>
               <a class="offer__link" href="#contact" data-topic="advisory">Parliamo di un progetto <span aria-hidden="true">→</span></a>
             </li>
@@ -518,7 +541,7 @@
 
           <div class="about__text">
             <p class="section-label"><span>§07</span><span>Chi sono</span></p>
-            <h2 class="section-title" id="about-title">Ingegnere per formazione. AI leader per mestiere.</h2>
+            <h2 class="section-title" id="about-title">Ingegnere per formazione. Leader di dati e AI per mestiere.</h2>
             <p class="about__lead">
               Ho iniziato dal lato fisico: sistemi energetici, impianti e anelli di controllo. Nell'ultimo decennio ho
               guidato dati e AI in un grande gruppo di servizi industriali, costruendo i team, le piattaforme e le

@@ -25,6 +25,12 @@ const MESSAGES = {
     error: "Il messaggio non è stato inviato. Riprovate, oppure scrivetemi su LinkedIn.",
     unconfigured: "Il modulo non è ancora collegato. Per ora scrivetemi su LinkedIn.",
   },
+  es: {
+    sending: "Enviando…",
+    ok: "Gracias, su mensaje está en camino. Respondo personalmente en pocos días laborables.",
+    error: "El mensaje no se ha enviado. Inténtelo de nuevo o escríbame por LinkedIn.",
+    unconfigured: "El formulario aún no está conectado. Por ahora, escríbame por LinkedIn.",
+  },
 };
 
 /** Lists the field's error (id in data-error) in aria-describedby only while it is shown. */

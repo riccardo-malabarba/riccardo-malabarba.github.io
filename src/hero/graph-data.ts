@@ -4,6 +4,9 @@
  *
  * Teams never talk to each other directly: every link goes through a system
  * (CRM, ERP, PLM), and systems integrate with each other.
+ *
+ * Systems start as a row above the teams, cut off from them; as the hero
+ * scrolls they come down into the middle of the wheel, then the links connect.
  */
 
 export type NodeKind = "team" | "system";
@@ -11,7 +14,10 @@ export type NodeKind = "team" | "system";
 export interface GraphNode {
   name: string;
   kind: NodeKind;
+  /** Final position. */
   at: [number, number, number];
+  /** Where a system waits before it comes down into place (teams never move). */
+  start?: [number, number, number];
 }
 
 /** A team on the outer wheel, facing the viewer. */
@@ -27,9 +33,9 @@ export const NODES: readonly GraphNode[] = [
   { name: "Logistics", kind: "team", at: wheel(328, -0.2) },
   { name: "Procurement", kind: "team", at: wheel(266, 0.25) },
   { name: "Support", kind: "team", at: wheel(206, -0.1) },
-  { name: "CRM", kind: "system", at: [-0.74, 0.16, 0.1] },
-  { name: "PLM", kind: "system", at: [0.64, 0.4, -0.05] },
-  { name: "ERP", kind: "system", at: [0.12, -0.44, 0.12] },
+  { name: "CRM", kind: "system", at: [-0.74, 0.16, 0.1], start: [-1.3, 1.72, 0] },
+  { name: "PLM", kind: "system", at: [0.64, 0.4, -0.05], start: [1.35, 1.72, 0] },
+  { name: "ERP", kind: "system", at: [0.12, -0.44, 0.12], start: [0.5, 1.8, 0] },
 ];
 
 const byName = (name: string) => {
@@ -57,12 +63,32 @@ export const EDGES: readonly [number, number][] = (
 ).map(([a, b]) => [byName(a), byName(b)] as [number, number]);
 
 export const EDGE_COUNT = EDGES.length;
-export const EDGE_START = 0.08;
-export const EDGE_STEP = 0.065;
+export const EDGE_START = 0.24;
+export const EDGE_STEP = 0.054;
 export const EDGE_RAMP = 0.07;
 
 /** Progress at which link i is fully connected. */
 export const edgeOnAt = (i: number) => EDGE_START + i * EDGE_STEP + EDGE_RAMP;
+
+const smooth = (t: number) => {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+};
+
+/** How far system i has come down into place at a given progress, 0–1 (teams: always 1). */
+export const arrivalAt = (i: number, p: number) => {
+  if (!NODES[i].start) return 1;
+  const order = NODES.slice(0, i).filter((n) => n.start).length;
+  return smooth((p - 0.02 - order * 0.035) / 0.14);
+};
+
+/** Position of node i at a given progress. */
+export const nodeAt = (i: number, p: number): [number, number, number] => {
+  const { at, start } = NODES[i];
+  if (!start) return at;
+  const t = arrivalAt(i, p);
+  return [0, 1, 2].map((k) => start[k] + (at[k] - start[k]) * t) as [number, number, number];
+};
 
 /** Share of people (team points) who are AI-literate at a given progress, 0–1. */
 export const literacyAt = (p: number) => Math.min(1, Math.max(0, (p - 0.05) / 0.8));

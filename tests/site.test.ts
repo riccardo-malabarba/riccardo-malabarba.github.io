@@ -5,6 +5,7 @@ import { formspreeUrl } from "../src/ui/contact-form";
 const PAGES = [
   { file: "index.html", lang: "en", url: "https://riccardo-malabarba.github.io/" },
   { file: "it/index.html", lang: "it", url: "https://riccardo-malabarba.github.io/it/" },
+  { file: "es/index.html", lang: "es", url: "https://riccardo-malabarba.github.io/es/" },
 ] as const;
 
 const parse = (file: string) => new DOMParser().parseFromString(readFileSync(file, "utf8"), "text/html");
@@ -90,22 +91,31 @@ describe.each(PAGES)("$file", ({ file, lang, url }) => {
   });
 });
 
-describe("language versions", () => {
-  const [en, it_] = PAGES.map((p) => parse(p.file));
+describe.each(PAGES.slice(1))("$file matches the English page", ({ file }) => {
+  const en = parse("index.html");
+  const other = parse(file);
   const ids = (d: Document) => [...d.querySelectorAll("[id]")].map((e) => e.id);
   const attr = (d: Document, sel: string, name: string) => [...d.querySelectorAll(sel)].map((e) => e.getAttribute(name));
 
-  it("share the same structure, so anchors and the switch land on the same section", () => {
-    expect(ids(it_)).toEqual(ids(en));
-    expect(attr(it_, "form [name]", "name")).toEqual(attr(en, "form [name]", "name"));
-    expect(attr(it_, "[data-topic]", "data-topic")).toEqual(attr(en, "[data-topic]", "data-topic"));
+  it("has the same structure, so anchors and the switch land on the same section", () => {
+    expect(ids(other)).toEqual(ids(en));
+    expect(attr(other, "form [name]", "name")).toEqual(attr(en, "form [name]", "name"));
+    expect(attr(other, "[data-topic]", "data-topic")).toEqual(attr(en, "[data-topic]", "data-topic"));
+    expect(attr(other, "[data-lang-switch]", "href")).toEqual(attr(en, "[data-lang-switch]", "href"));
+    expect(other.querySelectorAll(".practice__item")).toHaveLength(en.querySelectorAll(".practice__item").length);
   });
 
-  it("list the same talks and figures", () => {
-    expect(attr(it_, ".talk time", "datetime")).toEqual(attr(en, ".talk time", "datetime"));
-    expect(attr(it_, ".talk__row", "href")).toEqual(attr(en, ".talk__row", "href"));
-    expect(attr(it_, "[data-count]", "data-count")).toEqual(attr(en, "[data-count]", "data-count"));
-    expect(attr(it_, "img", "src")).toEqual(attr(en, "img", "src"));
+  it("lists the same talks and figures", () => {
+    expect(attr(other, ".talk time", "datetime")).toEqual(attr(en, ".talk time", "datetime"));
+    expect(attr(other, ".talk__row", "href")).toEqual(attr(en, ".talk__row", "href"));
+    expect(attr(other, "[data-count]", "data-count")).toEqual(attr(en, "[data-count]", "data-count"));
+    expect(attr(other, "img", "src")).toEqual(attr(en, "img", "src"));
+  });
+
+  it("runs the same language redirect, set to its own language", () => {
+    const script = (d: Document) => d.querySelector("head script:not([type])")?.textContent ?? "";
+    const lang = other.documentElement.lang;
+    expect(script(other)).toEqual(script(en).replace('var here = "en"', `var here = "${lang}"`));
   });
 });
 

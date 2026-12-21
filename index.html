@@ -6,21 +6,24 @@
     <title>Riccardo Malabarba — AI adoption for industrial & energy companies</title>
     <meta
       name="description"
-      content="Riccardo Malabarba helps industrial and energy companies adopt AI where it pays back: sales teams, bids and tenders, operations across ERP and CRM, and role-based training for the people who make it work."
+      content="Riccardo Malabarba helps industrial and energy companies adopt data and AI where they pay back: sales teams, bids and tenders, operations across ERP and CRM, data platforms, and role-based training for the people who make it work."
     />
     <meta name="author" content="Riccardo Malabarba" />
     <meta name="theme-color" content="#0d0e0e" />
     <link rel="canonical" href="https://riccardo-malabarba.github.io/" />
     <link rel="alternate" hreflang="en" href="https://riccardo-malabarba.github.io/" />
     <link rel="alternate" hreflang="it" href="https://riccardo-malabarba.github.io/it/" />
+    <link rel="alternate" hreflang="es" href="https://riccardo-malabarba.github.io/es/" />
     <link rel="alternate" hreflang="x-default" href="https://riccardo-malabarba.github.io/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       document.documentElement.classList.add("js");
-      // First visit: follow the browser's main language. A choice made with the EN/IT switch wins.
+      // Language: a choice made with the EN/IT/ES switch wins; otherwise a first visit to "/" follows the browser.
       try {
-        var lang = localStorage.getItem("lang") || ((navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2);
-        if (lang.toLowerCase() === "it") location.replace("/it/" + location.search + location.hash);
+        var here = "en", paths = { en: "/", it: "/it/", es: "/es/" };
+        var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2).toLowerCase();
+        var want = localStorage.getItem("lang") || (here === "en" ? nav : here);
+        if (paths.hasOwnProperty(want) && want !== here) location.replace(paths[want] + location.search + location.hash);
       } catch (e) {}
     </script>
 
@@ -28,6 +31,7 @@
     <meta property="og:site_name" content="Riccardo Malabarba" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="it_IT" />
+    <meta property="og:locale:alternate" content="es_ES" />
     <meta property="og:url" content="https://riccardo-malabarba.github.io/" />
     <meta property="og:title" content="Riccardo Malabarba — AI adoption, engineered for industry" />
     <meta
@@ -51,6 +55,7 @@
         "knowsAbout": [
           "AI adoption",
           "AI training and AI literacy",
+          "Data strategy and data platforms",
           "AI for sales teams",
           "Bids and tenders",
           "ERP and CRM integration",
@@ -83,6 +88,7 @@
           <p class="lang-switch">
             <a href="/" hreflang="en" lang="en" aria-current="true" data-lang-switch="en"><span class="visually-hidden">English</span><span aria-hidden="true">EN</span></a>
             <a href="/it/" hreflang="it" lang="it" data-lang-switch="it"><span class="visually-hidden">Italiano</span><span aria-hidden="true">IT</span></a>
+            <a href="/es/" hreflang="es" lang="es" data-lang-switch="es"><span class="visually-hidden">Español</span><span aria-hidden="true">ES</span></a>
           </p>
           <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
             <span class="menu-button__icon" aria-hidden="true"></span>
@@ -130,12 +136,11 @@
             <h1 class="hero__title" id="hero-title">AI adoption, <em>engineered</em> for industry.</h1>
             <div class="hero__leads">
               <p class="hero__lead hero__lead--a">
-                I help industrial and energy companies put AI to work where it pays back: in sales, bids and tenders,
+                I help industrial and energy companies put data and AI to work where it pays back: in sales, bids and tenders,
                 operations, and the daily work of the people who run them.
               </p>
               <p class="hero__lead hero__lead--b">
-                The bottleneck is rarely the model. It's the handoffs between departments, the data stuck in ERP and
-                CRM, and the people who need to work differently. <strong>That's where I start.</strong>
+                The bottleneck is rarely the model. It's the handoffs between departments, the data stuck in IT systems, and the people who need to work differently. <strong>That's where I start.</strong>
               </p>
             </div>
             <p class="hero__scroll" aria-hidden="true"><span class="hero__scroll-line"></span>Scroll to connect</p>
@@ -188,7 +193,7 @@
           <div class="split-head">
             <h2 class="section-title" id="use-cases-title">Where AI pays back in an industrial company.</h2>
             <p class="section-intro">
-              Four areas with fast, measurable returns. None of them starts with a model. All of them start with a
+              Five areas with fast, measurable returns. None of them starts with a model. All of them start with a
               process and the people in it.
             </p>
           </div>
@@ -234,6 +239,17 @@
                 2,000 people, face to face.
               </p>
               <p class="practice__tags">AI literacy · Role-based paths · Champions · Change management</p>
+            </li>
+            <li class="practice__item practice__item--base reveal">
+              <span class="practice__code">E</span>
+              <p class="practice__area">Data &amp; platforms</p>
+              <h3>Data is the fuel of AI.</h3>
+              <p>
+                Every use case above runs on data: a data strategy tied to the business, governance with clear owners,
+                a modern cloud data platform, and clean master data in the ERP and the CRM. I've built this end to end,
+                from the roadmap to governance that passes audits.
+              </p>
+              <p class="practice__tags">Data strategy · Data governance · Cloud data platforms · Master data · Data quality</p>
             </li>
           </ul>
 
@@ -435,10 +451,14 @@
 
           <ul class="awards">
             <li class="award reveal">
-              <picture>
-                <source type="image/avif" srcset="/images/caio-award-2025-480.avif 480w, /images/caio-award-2025-820.avif 820w" sizes="(min-width: 60rem) 28vw, 90vw" />
-                <img src="/images/caio-award-2025-480.webp" srcset="/images/caio-award-2025-480.webp 480w, /images/caio-award-2025-820.webp 820w" sizes="(min-width: 60rem) 28vw, 90vw" width="480" height="469" loading="lazy" alt="Riccardo Malabarba holding the CAIO Award plaque at the iKN Italy ceremony" />
-              </picture>
+              <div class="award__plaque" aria-hidden="true">
+                <div class="plaque">
+                  <span class="plaque__brand">iKN <span>Award</span></span>
+                  <span class="plaque__title">Best AI Leader<br />Under 35</span>
+                  <span class="plaque__name">Riccardo Malabarba</span>
+                  <span class="plaque__foot">CAIO Award · Milano 2025</span>
+                </div>
+              </div>
               <p class="award__year">2025</p>
               <h3>Best AI Leader Under 35</h3>
               <p>CAIO Award, iKN Italy — at the Chief AI Officer conference in Milan.</p>
@@ -473,10 +493,11 @@
           <ul class="offers">
             <li class="offer reveal">
               <p class="offer__kind">Advisory</p>
-              <h3>An AI roadmap your operations can actually run.</h3>
+              <h3>A data &amp; AI roadmap your operations can actually run.</h3>
               <p>
-                Use-case selection and prioritisation, a review of processes and data across ERP and CRM, a second
-                opinion on vendor proposals, and support for leadership on the key AI decisions.
+                Use-case selection and prioritisation, data strategy and governance, a review of processes and data
+                across ERP and CRM, a second opinion on vendor and platform proposals, and support for leadership on the
+                key data and AI decisions.
               </p>
               <a class="offer__link" href="#contact" data-topic="advisory">Discuss an engagement <span aria-hidden="true">→</span></a>
             </li>
@@ -516,7 +537,7 @@
 
           <div class="about__text">
             <p class="section-label"><span>§07</span><span>About</span></p>
-            <h2 class="section-title" id="about-title">Engineer by training. AI leader by trade.</h2>
+            <h2 class="section-title" id="about-title">Engineer by training. Data &amp; AI leader by trade.</h2>
             <p class="about__lead">
               I started on the physical side: energy systems, plants and control loops. For the last decade I've led
               data and AI inside a large industrial services group, building the teams, the platforms and the habits

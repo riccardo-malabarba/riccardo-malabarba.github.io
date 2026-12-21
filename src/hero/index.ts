@@ -17,6 +17,17 @@ const TEXT = pick({
       Support: "Assistenza",
     } as Record<string, string>,
   },
+  es: {
+    modes: ["En silos", "Conectando…", "Conectada"],
+    names: {
+      Sales: "Ventas",
+      Engineering: "Ingeniería",
+      Operations: "Operaciones",
+      Logistics: "Logística",
+      Procurement: "Compras",
+      Support: "Soporte",
+    } as Record<string, string>,
+  },
 });
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
