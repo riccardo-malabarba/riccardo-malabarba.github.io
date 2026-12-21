@@ -9,7 +9,8 @@
  * uses AI. Early in the scroll the systems come down into the wheel.
  *
  * Node positions live in a uniform array (uNodes), updated every frame, so
- * links and packets follow the systems as they move.
+ * links and packets follow the systems as they move. The camera never moves:
+ * the wheel of teams stays put on screen.
  * progress = 1 → connected: one link after another switches on, packets
  * complete their trips in the signal colour, and the people in each team
  * light up one by one as they become AI-literate.
@@ -24,7 +25,6 @@ import {
   Points,
   Scene,
   ShaderMaterial,
-  Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
@@ -344,8 +344,6 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
   let visible = true;
   let raf = 0;
   let last = performance.now();
-  const pointer = new Vector2();
-  const parallax = new Vector2();
   const projected = new Vector3();
   const labels = nodes.map(() => ({ x: 0, y: 0, visible: false }));
 
@@ -361,30 +359,25 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     uniforms.uPixelRatio.value = dpr;
     uniforms.uSize.value = w < 700 ? 12 : 14;
     // Wide screens: graph on the right, clear of the headline. Phones: upper half.
+    // The frame holds the wheel and the row of systems waiting above it, for the whole scroll.
     const wide = camera.aspect > 1.3;
     // Portrait: back off until the whole wheel fits the width, and keep it in the upper part of the stage.
     const halfTan = Math.tan(((camera.fov / 2) * Math.PI) / 180);
-    distance = wide ? 8.4 : Math.max(8, 2.9 / (halfTan * camera.aspect));
-    target.set(wide ? -1.25 : 0, wide ? 0.02 : -0.45 * distance * halfTan, 0);
+    distance = wide ? 8.8 : Math.max(8.4, 2.9 / (halfTan * camera.aspect));
+    target.set(wide ? -1.25 : 0, wide ? 0.3 : -0.4 * distance * halfTan, 0);
     if (!running) render();
   }
 
+  /** A fixed camera: the frame and the wheel of teams never move; only the systems and the flows do. */
   function placeCamera() {
-    const p = progress;
-    const sway = options.animate ? Math.sin(time * 0.12) * 0.28 : 0.12;
-    const azimuth = sway + parallax.x * 0.14;
-    const elevation = 0.2 - 0.08 * p + parallax.y * 0.07;
-    const r = distance * (1 - 0.05 * p);
+    const azimuth = 0.12;
+    const elevation = 0.16;
     camera.position.set(
-      target.x + r * Math.cos(elevation) * Math.sin(azimuth),
-      target.y + r * Math.sin(elevation),
-      target.z + r * Math.cos(elevation) * Math.cos(azimuth),
+      target.x + distance * Math.cos(elevation) * Math.sin(azimuth),
+      target.y + distance * Math.sin(elevation),
+      target.z + distance * Math.cos(elevation) * Math.cos(azimuth),
     );
-    // While the systems wait above the wheel, look a little higher so the whole row is in frame.
-    const s = Math.min(1, p / 0.22);
-    const lift = 0.45 * (1 - s * s * (3 - 2 * s));
-    camera.position.y += lift;
-    camera.lookAt(target.x, target.y + lift, target.z);
+    camera.lookAt(target);
     camera.updateMatrixWorld();
   }
 
@@ -417,8 +410,6 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     last = now;
     time += dt;
     progress += (targetProgress - progress) * Math.min(1, dt * 5);
-    parallax.x += (pointer.x - parallax.x) * Math.min(1, dt * 2);
-    parallax.y += (pointer.y - parallax.y) * Math.min(1, dt * 2);
     render();
     raf = requestAnimationFrame(tick);
   }
@@ -435,10 +426,6 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     cancelAnimationFrame(raf);
   }
 
-  const onPointerMove = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
-    pointer.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
-  };
   const onVisibility = () => (document.hidden ? stop() : start());
   const onContextLost = (e: Event) => {
     e.preventDefault();
@@ -454,7 +441,6 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
   });
   io.observe(canvas);
 
-  if (options.animate) window.addEventListener("pointermove", onPointerMove, { passive: true });
   document.addEventListener("visibilitychange", onVisibility);
   canvas.addEventListener("webglcontextlost", onContextLost);
 
@@ -474,7 +460,6 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
       stop();
       resizeObserver.disconnect();
       io.disconnect();
-      window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       pointsGeometry.dispose();
