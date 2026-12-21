@@ -45,15 +45,28 @@ interface Options {
   /** false for prefers-reduced-motion: a still frame, redrawn only on scroll. */
   animate: boolean;
   onFrame?: (info: FrameInfo) => void;
-  /**
-   * Wide screens: the part of the canvas (CSS pixels) that is free of text, where the whole graph
-   * (systems waiting above, the wheel and every label) must fit. null keeps the default framing.
-   */
-  area?: () => { left: number; top: number; right: number; bottom: number } | null;
+  /** Wide screens: where the graph may go, measured by the page. null keeps the default framing. */
+  layout?: () => Layout | null;
 }
 
-/** Room taken by a label around its anchor, in CSS pixels (team labels run to the right). */
-const LABEL_BOX = { left: 14, right: 118, top: 22, bottom: 10 };
+export interface Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** In CSS pixels relative to the canvas. */
+export interface Layout {
+  /** The graph stays inside this rectangle. */
+  bounds: Rect;
+  /** Text and readouts the graph must never cover (one rectangle per line of text). */
+  avoid: Rect[];
+  /** Size of each node's label (labels are centred on their anchor). */
+  labels: { width: number; height: number }[];
+  /** Among the largest placements that fit, the one closest to this point wins. */
+  prefer: { x: number; y: number };
+}
 
 const TEAM_POINTS = 760;
 const CUBE_EDGE_POINTS = 14; // points along each of a system cube's 12 edges
@@ -373,45 +386,104 @@ export function createOrgGraph(canvas: HTMLCanvasElement, options: Options): Org
     const halfTan = Math.tan(((camera.fov / 2) * Math.PI) / 180);
     distance = wide ? 8.8 : Math.max(8.4, 2.9 / (halfTan * camera.aspect));
     target.set(wide ? -1.25 : 0, wide ? 0.3 : -0.4 * distance * halfTan, 0);
-    if (wide) fitTo(options.area?.() ?? null, w, h, halfTan);
+    if (wide) fit(options.layout?.() ?? null, w, h, halfTan);
     if (!running) render();
   }
 
-  /** Every point the graph and its labels can reach, at the start and at the end of the scroll. */
-  const extent = NODES.flatMap((n, i) => {
-    const r = n.kind === "team" ? 0.32 : 0.26;
-    const label = n.kind === "team" ? 0.4 : 0.34;
-    return [nodeAt(i, 0), nodeAt(i, 1)].flatMap(([x, y, z]) => [
-      { p: new Vector3(x - r, y - r, z), pad: false },
-      { p: new Vector3(x + r, y + r, z), pad: false },
-      { p: new Vector3(x, y + label, z), pad: true },
-    ]);
-  });
+  /**
+   * Every point the graph can reach, at the start and at the end of the scroll: node bodies,
+   * the rim of the wheel (so links never cross the text either) and the label anchors.
+   */
+  const extent: { p: Vector3; label: number }[] = [
+    ...NODES.flatMap((n, i) => {
+      const r = n.kind === "team" ? 0.32 : 0.26;
+      const lift = n.kind === "team" ? 0.4 : 0.34;
+      return [nodeAt(i, 0), nodeAt(i, 1)].flatMap(([x, y, z]) => [
+        { p: new Vector3(x - r, y - r, z), label: -1 },
+        { p: new Vector3(x + r, y + r, z), label: -1 },
+        { p: new Vector3(x - r, y + r, z), label: -1 },
+        { p: new Vector3(x + r, y - r, z), label: -1 },
+        { p: new Vector3(x, y + lift, z), label: i },
+      ]);
+    }),
+    ...Array.from({ length: 24 }, (_, k) => {
+      const a = (k / 24) * Math.PI * 2;
+      return { p: new Vector3(Math.cos(a) * 2.05, Math.sin(a) * 1.42, 0), label: -1 };
+    }),
+  ];
 
-  /** Move and scale the view until the whole graph sits inside the free area, never over the text. */
-  function fitTo(area: { left: number; top: number; right: number; bottom: number } | null, w: number, h: number, halfTan: number) {
-    if (!area || area.right - area.left < 320 || area.bottom - area.top < 260) return;
-    for (let pass = 0; pass < 3; pass++) {
-      placeCamera();
+  /**
+   * Wide screens: the largest scale and the position (in screen pixels) at which the whole graph
+   * fits the bounds without touching any text, found by search. Changing the camera distance
+   * scales the picture about the screen centre, moving the target shifts it.
+   */
+  function fit(layout: Layout | null, w: number, h: number, halfTan: number) {
+    if (!layout) return;
+    placeCamera();
+    const cx = w / 2;
+    const cy = h / 2;
+    const pts = extent.map(({ p, label }) => {
+      projected.copy(p).project(camera);
+      const size = label >= 0 ? layout.labels[label] : null;
+      return {
+        x: ((projected.x + 1) / 2) * w - cx,
+        y: ((1 - projected.y) / 2) * h - cy,
+        hw: size ? size.width / 2 : 0,
+        top: size ? size.height * 0.6 + 2 : 0,
+        bottom: size ? size.height * 0.4 + 2 : 0,
+      };
+    });
+    const { bounds, avoid } = layout;
+    const range = (s: number) => {
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-      for (const { p, pad } of extent) {
-        projected.copy(p).project(camera);
-        const x = ((projected.x + 1) / 2) * w;
-        const y = ((1 - projected.y) / 2) * h;
-        x0 = Math.min(x0, x - (pad ? LABEL_BOX.left : 0));
-        x1 = Math.max(x1, x + (pad ? LABEL_BOX.right : 0));
-        y0 = Math.min(y0, y - (pad ? LABEL_BOX.top : 0));
-        y1 = Math.max(y1, y + (pad ? LABEL_BOX.bottom : 0));
+      for (const q of pts) {
+        x0 = Math.min(x0, q.x * s - q.hw);
+        x1 = Math.max(x1, q.x * s + q.hw);
+        y0 = Math.min(y0, q.y * s - q.top);
+        y1 = Math.max(y1, q.y * s + q.bottom);
       }
-      // Scale (about the screen centre), never closer than a comfortable size.
-      const s = Math.min((area.right - area.left) / (x1 - x0), (area.bottom - area.top) / (y1 - y0), distance / 7);
-      distance /= s;
-      const cx = w / 2 + ((x0 + x1) / 2 - w / 2) * s;
-      const cy = h / 2 + ((y0 + y1) / 2 - h / 2) * s;
-      const k = h / (2 * distance * halfTan); // pixels per world unit at the target
-      target.x += (cx - (area.left + area.right) / 2) / k;
-      target.y -= (cy - (area.top + area.bottom) / 2) / k;
+      // Allowed shifts that keep everything inside the bounds.
+      return { tx0: bounds.left - cx - x0, tx1: bounds.right - cx - x1, ty0: bounds.top - cy - y0, ty1: bounds.bottom - cy - y1 };
+    };
+    const clear = (s: number, tx: number, ty: number) => {
+      for (const q of pts) {
+        const x = cx + q.x * s + tx;
+        const y = cy + q.y * s + ty;
+        for (const r of avoid)
+          if (x + q.hw > r.left && x - q.hw < r.right && y + q.bottom > r.top && y - q.top < r.bottom) return false;
+      }
+      return true;
+    };
+    /** The best clear position at scale s, or null. */
+    const place = (s: number) => {
+      const { tx0, tx1, ty0, ty1 } = range(s);
+      if (tx1 < tx0 || ty1 < ty0) return null;
+      const step = 10;
+      let best: { tx: number; ty: number; d: number } | null = null;
+      for (let tx = tx0; tx <= tx1; tx += step)
+        for (let ty = ty0; ty <= ty1; ty += step) {
+          const d = (cx + tx - layout.prefer.x) ** 2 + (cy + ty - layout.prefer.y) ** 2;
+          if ((!best || d < best.d) && clear(s, tx, ty)) best = { tx, ty, d };
+        }
+      return best;
+    };
+    // Never closer than a comfortable size.
+    let lo = 0.25;
+    let hi = distance / 6.5;
+    let found = place(lo);
+    if (!found) return;
+    for (let i = 0; i < 9; i++) {
+      const mid = (lo + hi) / 2;
+      const at = place(mid);
+      if (at) {
+        lo = mid;
+        found = at;
+      } else hi = mid;
     }
+    distance /= lo;
+    const k = h / (2 * distance * halfTan); // pixels per world unit at the target
+    target.x -= found.tx / k;
+    target.y += found.ty / k;
   }
 
   /** A fixed camera: the frame and the wheel of teams never move; only the systems and the flows do. */
