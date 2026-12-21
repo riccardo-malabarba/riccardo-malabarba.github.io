@@ -1,42 +1,23 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: "::",
-    port: 8080,
-    fs: {
-      // Allow serving files from one level up to the project root
-      allow: ['..']
-    },
-    // Handle SPA routing - serve index.html for all routes
-    historyApiFallback: true,
-  },
-  preview: {
-    port: 8080,
-    host: "::",
-    // Handle SPA routing for preview server too
-    historyApiFallback: true,
-  },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
-  },
+const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+export default defineConfig({
+  server: { host: "::", port: 8080 },
+  preview: { port: 8080 },
   build: {
+    target: "es2022",
     rollupOptions: {
+      // One page per language; both share the same scripts, styles and images.
+      input: { en: page("index.html"), it: page("it/index.html"), es: page("es/index.html") },
       output: {
-        manualChunks: undefined,
+        // three.js is lazy-loaded by the hero: keep it in its own cacheable chunk.
+        manualChunks: { three: ["three"] },
       },
     },
   },
-}));
+  test: {
+    environment: "jsdom",
+  },
+});

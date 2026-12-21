@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riccardo Malabarba — Adozione dell'AI per aziende industriali ed energetiche</title>
+    <meta
+      name="description"
+      content="Riccardo Malabarba aiuta le aziende industriali ed energetiche ad adottare dati e AI dove ripagano: team commerciali, gare e offerte, operations tra ERP e CRM, piattaforme dati e formazione per ruolo per le persone che li fanno funzionare."
+    />
+    <meta name="author" content="Riccardo Malabarba" />
+    <meta name="theme-color" content="#0d0e0e" />
+    <link rel="canonical" href="https://riccardo-malabarba.github.io/it/" />
+    <link rel="alternate" hreflang="en" href="https://riccardo-malabarba.github.io/" />
+    <link rel="alternate" hreflang="it" href="https://riccardo-malabarba.github.io/it/" />
+    <link rel="alternate" hreflang="es" href="https://riccardo-malabarba.github.io/es/" />
+    <link rel="alternate" hreflang="x-default" href="https://riccardo-malabarba.github.io/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      document.documentElement.classList.add("js");
+      // Language: a choice made with the EN/IT/ES switch wins; otherwise a first visit to "/" follows the browser.
+      try {
+        var here = "it", paths = { en: "/", it: "/it/", es: "/es/" };
+        var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2).toLowerCase();
+        var want = localStorage.getItem("lang") || (here === "en" ? nav : here);
+        if (paths.hasOwnProperty(want) && want !== here) location.replace(paths[want] + location.search + location.hash);
+      } catch (e) {}
+    </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Riccardo Malabarba" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:url" content="https://riccardo-malabarba.github.io/it/" />
+    <meta property="og:title" content="Riccardo Malabarba — L'adozione dell'AI, ingegnerizzata per l'industria" />
+    <meta
+      property="og:description"
+      content="Consulenza, formazione e talk sull'adozione dell'AI per aziende industriali ed energetiche: vendite, gare e offerte, operations, ERP e CRM, e le persone che la fanno funzionare."
+    />
+    <meta property="og:image" content="https://riccardo-malabarba.github.io/images/og-image-it.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Riccardo Malabarba — L'adozione dell'AI, ingegnerizzata per l'industria" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Riccardo Malabarba",
+        "url": "https://riccardo-malabarba.github.io/it/",
+        "image": "https://riccardo-malabarba.github.io/images/portrait-960.webp",
+        "description": "Consulente e formatore sull'adozione dell'AI per aziende industriali ed energetiche: oltre 2.000 persone formate sull'AI in presenza. Ingegnere energetico e leader di dati e AI.",
+        "knowsAbout": [
+          "Adozione dell'AI",
+          "Formazione e alfabetizzazione AI",
+          "Strategia e piattaforme dati",
+          "AI per i team commerciali",
+          "Gare e offerte",
+          "Integrazione ERP e CRM",
+          "Operations industriali",
+          "Settore energetico",
+          "Data governance"
+        ],
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Politecnico di Milano" },
+        "award": [
+          "CAIO Award 2025 — Best AI Leader Under 35 (iKN Italy)",
+          "Premio Leonardo 2021 — premio GSE per l'efficienza energetica",
+          "Premio ABB–IEEE 2020 — miglior tesi magistrale"
+        ],
+        "sameAs": ["https://www.linkedin.com/in/rmalabarba"]
+      }
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Vai al contenuto</a>
+
+    <header class="site-header" data-header>
+      <div class="site-header__inner">
+        <a class="wordmark" href="#top" aria-label="Riccardo Malabarba, torna all'inizio">
+          <span class="wordmark__mark" aria-hidden="true"></span>
+          <span>Riccardo Malabarba</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Principale">
+          <p class="lang-switch">
+            <a href="/" hreflang="en" lang="en" data-lang-switch="en"><span class="visually-hidden">English</span><span aria-hidden="true">EN</span></a>
+            <a href="/it/" hreflang="it" lang="it" aria-current="true" data-lang-switch="it"><span class="visually-hidden">Italiano</span><span aria-hidden="true">IT</span></a>
+            <a href="/es/" hreflang="es" lang="es" data-lang-switch="es"><span class="visually-hidden">Español</span><span aria-hidden="true">ES</span></a>
+          </p>
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+            <span class="menu-button__icon" aria-hidden="true"></span>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="#approach">Approccio</a></li>
+            <li><a href="#use-cases">Casi d'uso</a></li>
+            <li><a href="#method">Metodo</a></li>
+            <li><a href="#stage">Eventi pubblici</a></li>
+            <li><a href="#about">Chi sono</a></li>
+            <li><a class="site-menu__cta" href="#contact">Lavoriamo insieme</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ───────────────────────── HERO ───────────────────────── -->
+      <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+        <div class="hero__stage">
+          <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+          <div class="hero__labels" data-hero-labels aria-hidden="true"></div>
+
+          <div class="hero__hud" aria-hidden="true">
+            <p class="hud hud--tl">
+              <span>Fig. 01 — L'azienda come sistema</span>
+              <span>6 team · 3 sistemi · 12 collegamenti</span>
+            </p>
+            <p class="hud hud--tr">
+              <span>Stato</span>
+              <span data-hud-mode>Connessa</span>
+            </p>
+            <div class="hud hud--br">
+              <span>Formazione AI</span>
+              <span data-hud-literacy>100%</span>
+              <span>Passaggi connessi</span>
+              <span class="hud__big" data-hud-count>12/12</span>
+              <span class="hud__bar"><span></span></span>
+            </div>
+          </div>
+
+          <div class="hero__content">
+            <p class="eyebrow">Riccardo Malabarba · Adozione dell'AI per le aziende</p>
+            <h1 class="hero__title" id="hero-title">L'adozione dell'AI, <em>ingegnerizzata</em> per l'industria.</h1>
+            <div class="hero__leads">
+              <p class="hero__lead hero__lead--a">
+                Aiuto le aziende industriali ed energetiche a mettere dati e AI al lavoro dove ripagano: nelle vendite, nelle
+                gare e nelle offerte, nelle operations e nel lavoro quotidiano delle persone che le fanno funzionare.
+              </p>
+              <p class="hero__lead hero__lead--b">
+                Il collo di bottiglia raramente è il modello. Sono i passaggi tra un reparto e l'altro, i dati bloccati
+                nei sistemi, le persone che devono cambiare modo di lavorare. <strong>È da lì che parto.</strong>
+              </p>
+            </div>
+            <p class="hero__scroll" aria-hidden="true"><span class="hero__scroll-line"></span>Scorri per connettere</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 01 APPROCCIO ───────────────────────── -->
+      <section class="section section--approach" id="approach" aria-labelledby="approach-title">
+        <div class="container">
+          <p class="section-label"><span>§01</span><span>Approccio</span></p>
+          <h2 class="statement" id="approach-title" data-words>
+            L'AI raramente fallisce sul modello. Fallisce tra un reparto e l'altro, dentro sistemi scollegati e nelle
+            abitudini delle persone che dovrebbero usarla.
+          </h2>
+
+          <ol class="principles">
+            <li class="principle reveal">
+              <span class="principle__index">01</span>
+              <h3>Le persone sono il collo di bottiglia, e la leva.</h3>
+              <p>
+                Gran parte del valore dell'AI dipende da quanto le persone cambiano il modo in cui lavorano.
+                Formazione per ruolo, esperti AI in ogni team e risultati rapidi e visibili fanno per l'adozione più di
+                qualsiasi nuova licenza.
+              </p>
+            </li>
+            <li class="principle reveal">
+              <span class="principle__index">02</span>
+              <h3>Prima i passaggi, poi gli strumenti.</h3>
+              <p>
+                Nelle aziende industriali il valore si perde dove il lavoro cambia di mano: dalle vendite
+                all'ingegneria, dall'ingegneria alla produzione, dalla produzione all'amministrazione. Prima si mappano
+                questi passaggi, poi si decide dove serve l'AI.
+              </p>
+            </li>
+            <li class="principle reveal">
+              <span class="principle__index">03</span>
+              <h3>L'AI deve vivere dove vivono i dati.</h3>
+              <p>
+                Clienti, ordini e asset stanno nel CRM e nell'ERP. Un'AI integrata in quei sistemi si usa ogni giorno;
+                l'ennesimo chatbot isolato si dimentica in un mese.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 02 CASI D'USO ───────────────────────── -->
+      <section class="section section--practice" id="use-cases" aria-labelledby="use-cases-title">
+        <div class="container">
+          <p class="section-label"><span>§02</span><span>Casi d'uso</span></p>
+          <div class="split-head">
+            <h2 class="section-title" id="use-cases-title">Dove l'AI si ripaga in una realtà industriale.</h2>
+            <p class="section-intro">
+              Cinque aree con ritorni rapidi e misurabili. Nessuna parte da un modello. Tutte partono da un processo e
+              dalle persone che ci lavorano.
+            </p>
+          </div>
+
+          <ul class="practice">
+            <li class="practice__item reveal">
+              <span class="practice__code">A</span>
+              <p class="practice__area">Vendite e team commerciali</p>
+              <h3>Meno burocrazia, più vendite.</h3>
+              <p>
+                Preparazione di clienti e incontri, visibilità sulla pipeline, bozze di offerte e follow-up, dati CRM
+                più puliti. Un assistente AI che conosce prodotti, prezzi e clienti, dentro gli strumenti che i
+                commerciali usano già.
+              </p>
+              <p class="practice__tags">CRM · Pipeline · Offerte · Pricing · Sales enablement</p>
+            </li>
+            <li class="practice__item reveal">
+              <span class="practice__code">B</span>
+              <p class="practice__area">Gare e offerte</p>
+              <h3>Commerciale e ingegneria sulla stessa pagina.</h3>
+              <p>
+                Leggere i documenti di gara in pochi minuti, estrarre i requisiti in una matrice di conformità, riusare
+                le offerte tecniche passate e decidere go/no-go quando c'è ancora tempo per scrivere una buona offerta.
+              </p>
+              <p class="practice__tags">Gare · RdO · Offerte tecniche · Go/no-go · Riuso della conoscenza</p>
+            </li>
+            <li class="practice__item reveal">
+              <span class="practice__code">C</span>
+              <p class="practice__area">Operations e sistemi</p>
+              <h3>ERP, CRM e persone, in un unico processo.</h3>
+              <p>
+                Order-to-cash, pianificazione, acquisti, richieste di assistenza e manutenzione: agenti e automazioni
+                che spostano le informazioni tra sistemi e reparti, invece che tra caselle email.
+              </p>
+              <p class="practice__tags">ERP · CRM · Agenti AI · Automazione dei flussi · Documenti</p>
+            </li>
+            <li class="practice__item reveal">
+              <span class="practice__code">D</span>
+              <p class="practice__area">Formazione e adozione</p>
+              <h3>Competenze AI in ogni ruolo, non solo nell'IT.</h3>
+              <p>
+                Percorsi per ruolo per management, commerciali, tecnici e operations, una rete di champion interni e
+                metriche semplici su utilizzo e impatto, perché l'AI diventi parte del modo di lavorare dell'azienda.
+                Già sperimentato su oltre 2.000 persone, in presenza.
+              </p>
+              <p class="practice__tags">AI literacy · Percorsi per ruolo · Champion · Change management</p>
+            </li>
+            <li class="practice__item practice__item--base reveal">
+              <span class="practice__code">E</span>
+              <p class="practice__area">Dati e piattaforme</p>
+              <h3>I dati sono il carburante dell'AI.</h3>
+              <p>
+                Ogni caso d'uso qui sopra funziona grazie ai dati: una strategia dei dati legata al business, una
+                governance con responsabili chiari, una piattaforma dati moderna in cloud e anagrafiche pulite in ERP e
+                CRM. L'ho costruito dall'inizio alla fine, dalla roadmap a una governance che supera gli audit.
+              </p>
+              <p class="practice__tags">Strategia dei dati · Data governance · Piattaforme dati in cloud · Anagrafiche · Qualità dei dati</p>
+            </li>
+          </ul>
+
+          <aside class="edge reveal" aria-label="Cosa fa la differenza">
+            <p class="edge__label">La differenza</p>
+            <p class="edge__text">
+              Sono un ingegnere che ha passato dieci anni nel settore industriale e dell'energia. Fornisco indicazioni sulla
+              <mark>strategia</mark> vivendo la realtà dell'<mark>impianto</mark>: asset, sicurezza, turni, margini. Per questo è
+              molto più facile portare commerciale, ingegneria, operations e IT allo stesso tavolo.
+            </p>
+            <div class="dim" aria-hidden="true">
+              <span class="dim__end">Direzione</span>
+              <span class="dim__line"><span>Stesso ingegnere, due lingue</span></span>
+              <span class="dim__end">Impianto</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 03 METODO ───────────────────────── -->
+      <section class="section section--method" id="method" aria-labelledby="method-title">
+        <div class="container">
+          <p class="section-label section-label--dark"><span>§03</span><span>Metodo</span></p>
+          <div class="split-head">
+            <h2 class="section-title" id="method-title">La messa in servizio dell'AI.</h2>
+            <p class="section-intro">
+              In un impianto nulla è finito quando è installato. È finito quando funziona, in modo affidabile, con le
+              persone che lo gestiscono. Porto la stessa disciplina nell'adozione dell'AI.
+            </p>
+          </div>
+
+          <ol class="sequence">
+            <li class="sequence__step">
+              <span class="sequence__n">01</span>
+              <h3>Analisi</h3>
+              <p>Mappare processi, passaggi, sistemi e competenze. Capire dove si perdono tempo e valore, e cosa possono davvero sostenere i dati di ERP e CRM.</p>
+            </li>
+            <li class="sequence__step">
+              <span class="sequence__n">02</span>
+              <h3>Formazione</h3>
+              <p>Portare ogni ruolo al passo con sessioni pratiche costruite sul vostro lavoro, e individuare i champion che porteranno avanti il cambiamento.</p>
+            </li>
+            <li class="sequence__step">
+              <span class="sequence__n">03</span>
+              <h3>Pilota</h3>
+              <p>Due o tre casi d'uso, ciascuno con un responsabile di business e una baseline, costruiti dentro gli strumenti che le persone usano già.</p>
+            </li>
+            <li class="sequence__step">
+              <span class="sequence__n">04</span>
+              <h3>Messa in servizio</h3>
+              <p>Integrare, mettere in sicurezza e governare ciò che funziona: accessi, qualità dei dati, AI Act, responsabilità chiare. Poi consegnarlo all'operatività quotidiana.</p>
+            </li>
+            <li class="sequence__step">
+              <span class="sequence__n">05</span>
+              <h3>Scala</h3>
+              <p>Revisioni a cadenza regolare: estendere ciò che ripaga, fermare ciò che non funziona e continuare la formazione mentre gli strumenti evolvono.</p>
+            </li>
+          </ol>
+
+          <div class="audiences">
+            <p class="audiences__label">Chi formo</p>
+            <ul>
+              <li><strong>Direzione</strong> Strategia AI, make or buy, governance, come leggere i risultati.</li>
+              <li><strong>Vendite e commerciale</strong> Assistenti per clienti, offerte, gare e CRM.</li>
+              <li><strong>Ingegneria e area tecnica</strong> Documenti, specifiche, riuso della conoscenza, agenti.</li>
+              <li><strong>Operations e back office</strong> Flussi ERP, richieste, reportistica, automazione.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 04 INTERVENTI ───────────────────────── -->
+      <section class="section section--stage" id="stage" aria-labelledby="stage-title">
+        <div class="ticker" aria-hidden="true">
+          <p class="ticker__track">
+            DIAC 2026 — Forum IT &amp; Intelligence — AI &amp; Business Application — CAIO Award — Radio 24 — Data
+            Conference — NetZero Milan — Key Energy — Data Architecture Conference — Premio Leonardo —
+          </p>
+        </div>
+
+        <div class="container">
+          <p class="section-label"><span>§04</span><span>Interventi, panel e media</span></p>
+          <div class="split-head">
+            <h2 class="section-title" id="stage-title">Sul palco, in onda.</h2>
+            <p class="section-intro">
+              Racconto cosa succede davvero quando l'AI incontra le aziende reali: i processi, le persone, i dati e i
+              risultati. In italiano, inglese o spagnolo.
+            </p>
+          </div>
+
+          <ol class="talks">
+            <li class="talk">
+              <a class="talk__row" href="https://dama-italy.org/diac-2026/" target="_blank" rel="noopener">
+                <time class="talk__date" datetime="2026-11-26">nov 2026</time>
+                <div class="talk__body">
+                  <p class="talk__event">DIAC 2026 · DAMA Italy</p>
+                  <h3 class="talk__title">Dall'equazione alla pratica: dati, algoritmi e persone nelle organizzazioni</h3>
+                </div>
+                <p class="talk__meta">Panel · Palazzo Lombardia, Milano</p>
+                <span class="talk__arrow" aria-hidden="true">↗</span>
+                <span class="visually-hidden">(si apre in una nuova scheda)</span>
+              </a>
+            </li>
+            <li class="talk">
+              <a class="talk__row" href="https://comunicazioneitaliana.it/eventi/information-technology-forum-2026" target="_blank" rel="noopener">
+                <time class="talk__date" datetime="2026-04-14">apr 2026</time>
+                <div class="talk__body">
+                  <p class="talk__event">Forum IT &amp; Intelligence 2026</p>
+                  <h3 class="talk__title">La sfida dell'AI adoption: integrare l'intelligenza artificiale nei processi aziendali</h3>
+                </div>
+                <p class="talk__meta">Tavola rotonda · Assolombarda, Milano</p>
+                <span class="talk__arrow" aria-hidden="true">↗</span>
+                <span class="visually-hidden">(si apre in una nuova scheda)</span>
+              </a>
+            </li>
+            <li class="talk">
+              <a class="talk__row" href="https://www.soiel.it/eventi/Intelligenza-artificiale-mi-2026/" target="_blank" rel="noopener">
+                <time class="talk__date" datetime="2026-03-18">mar 2026</time>
+                <div class="talk__body">
+                  <p class="talk__event">Intelligenza Artificiale e Business Application 2026 · Soiel</p>
+                  <h3 class="talk__title">AI e dati aziendali: trasformare il patrimonio informativo in valore</h3>
+                </div>
+                <p class="talk__meta">Panel · Milano</p>
+                <span class="talk__arrow" aria-hidden="true">↗</span>
+                <span class="visually-hidden">(si apre in una nuova scheda)</span>
+              </a>
+            </li>
+            <li class="talk">
+              <a class="talk__row" href="https://www.radio24.ilsole24ore.com/programmi/radio-next/puntata/trasmissione-4-luglio-2025-6500-2352162748240361" target="_blank" rel="noopener">
+                <time class="talk__date" datetime="2025-07-04">lug 2025</time>
+                <div class="talk__body">
+                  <p class="talk__event">Radio 24 · Radio Next</p>
+                  <h3 class="talk__title">Dati, algoritmi e ospedali: l'efficienza predittiva</h3>
+                </div>
+                <p class="talk__meta">Intervista radio · registrata a NetZero Milan</p>
+                <span class="talk__arrow" aria-hidden="true">↗</span>
+                <span class="visually-hidden">(si apre in una nuova scheda)</span>
+              </a>
+            </li>
+            <li class="talk">
+              <a class="talk__row" href="https://www.soiel.it/eventi/Data-Conference-Milano-2025/" target="_blank" rel="noopener">
+                <time class="talk__date" datetime="2025-06-04">giu 2025</time>
+                <div class="talk__body">
+                  <p class="talk__event">Data Conference 2025 · Soiel</p>
+                  <h3 class="talk__title">I dati e l'AI</h3>
+                </div>
+                <p class="talk__meta">Tavola rotonda · Milano</p>
+                <span class="talk__arrow" aria-hidden="true">↗</span>
+                <span class="visually-hidden">(si apre in una nuova scheda)</span>
+              </a>
+            </li>
+            <li class="talk">
+              <a class="talk__row" href="https://www.netzeromilan.com/en/conference/netzero-verticals-2025/speaker-vertical-conference.html" target="_blank" rel="noopener">
+                <time class="talk__date" datetime="2025-05-16">mag 2025</time>
+                <div class="talk__body">
+                  <p class="talk__event">NetZero Milan 2025 · a cura del Politecnico di Milano</p>
+                  <h3 class="talk__title" lang="en">AI &amp; the energy transition: a dual look</h3>
+                </div>
+                <p class="talk__meta">Conferenza · Milano</p>
+                <span class="talk__arrow" aria-hidden="true">↗</span>
+                <span class="visually-hidden">(si apre in una nuova scheda)</span>
+              </a>
+            </li>
+            <li class="talk">
+              <div class="talk__row">
+                <time class="talk__date" datetime="2025-03">mar 2025</time>
+                <div class="talk__body">
+                  <p class="talk__event">KEY — The Energy Transition Expo</p>
+                  <h3 class="talk__title">Il digitale per l'efficienza energetica del costruito</h3>
+                </div>
+                <p class="talk__meta">Talk · Rimini</p>
+              </div>
+            </li>
+            <li class="talk">
+              <a class="talk__row" href="https://www.youtube.com/watch?v=4griS25dGUc" target="_blank" rel="noopener">
+                <time class="talk__date" datetime="2024-10-15">ott 2024</time>
+                <div class="talk__body">
+                  <p class="talk__event">Data Architecture Conference 2024 · Soiel</p>
+                  <h3 class="talk__title">Dati e AI per i servizi energetici</h3>
+                </div>
+                <p class="talk__meta">Talk · Milano · <span class="talk__badge">Video</span></p>
+                <span class="talk__arrow" aria-hidden="true">↗</span>
+                <span class="visually-hidden">(si apre in una nuova scheda)</span>
+              </a>
+            </li>
+          </ol>
+
+          <p class="stage__cta">
+            <a class="button" href="#contact" data-topic="speaking">Invitami a parlare <span aria-hidden="true">→</span></a>
+          </p>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 05 RICONOSCIMENTI ───────────────────────── -->
+      <section class="section section--awards" aria-labelledby="awards-title">
+        <div class="container">
+          <p class="section-label"><span>§05</span><span>Riconoscimenti</span></p>
+          <h2 class="visually-hidden" id="awards-title">Riconoscimenti</h2>
+
+          <ul class="awards">
+            <li class="award reveal">
+              <div class="award__plaque" aria-hidden="true">
+                <div class="plaque">
+                  <span class="plaque__brand">iKN <span>Award</span></span>
+                  <span class="plaque__title">Best AI Leader<br />Under 35</span>
+                  <span class="plaque__name">Riccardo Malabarba</span>
+                  <span class="plaque__foot">CAIO Award · Milano 2025</span>
+                </div>
+              </div>
+              <p class="award__year">2025</p>
+              <h3 lang="en">Best AI Leader Under 35</h3>
+              <p>CAIO Award, iKN Italy — alla conferenza Chief AI Officer di Milano.</p>
+            </li>
+            <li class="award reveal">
+              <picture>
+                <source type="image/avif" srcset="/images/premio-leonardo-2021-480.avif 480w, /images/premio-leonardo-2021-800.avif 800w" sizes="(min-width: 60rem) 28vw, 90vw" />
+                <img src="/images/premio-leonardo-2021-480.webp" srcset="/images/premio-leonardo-2021-480.webp 480w, /images/premio-leonardo-2021-800.webp 800w" sizes="(min-width: 60rem) 28vw, 90vw" width="480" height="397" loading="lazy" alt="Riccardo Malabarba incontra il Presidente Sergio Mattarella alla cerimonia del Premio Leonardo" />
+              </picture>
+              <p class="award__year">2021</p>
+              <h3>Premio Leonardo — premio GSE</h3>
+              <p>Per una ricerca sull'efficienza energetica, consegnato alla presenza del Presidente della Repubblica, Sergio Mattarella.</p>
+            </li>
+            <li class="award award--text reveal">
+              <div class="award__plate" aria-hidden="true">
+                <span>ABB</span><span>×</span><span>IEEE</span>
+              </div>
+              <p class="award__year">2020</p>
+              <h3>Premio ABB–IEEE</h3>
+              <p>Miglior tesi magistrale: un sistema di controllo predittivo per impianti di trigenerazione complessi. IEEE Italy Section.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 06 LAVORIAMO INSIEME ───────────────────────── -->
+      <section class="section section--offer" id="offer" aria-labelledby="offer-title">
+        <div class="container">
+          <p class="section-label section-label--dark"><span>§06</span><span>Lavoriamo insieme</span></p>
+          <h2 class="section-title" id="offer-title">Tre modi per collaborare.</h2>
+
+          <ul class="offers">
+            <li class="offer reveal">
+              <p class="offer__kind">Consulenza</p>
+              <h3>Una roadmap di dati e AI che le vostre operations possono davvero gestire.</h3>
+              <p>
+                Selezione e priorità dei casi d'uso, strategia e governance dei dati, revisione di processi e dati tra
+                ERP e CRM, un secondo parere sulle proposte di fornitori e piattaforme e supporto alla direzione nelle
+                decisioni chiave su dati e AI.
+              </p>
+              <a class="offer__link" href="#contact" data-topic="advisory">Parliamo di un progetto <span aria-hidden="true">→</span></a>
+            </li>
+            <li class="offer reveal">
+              <p class="offer__kind">Formazione</p>
+              <h3>Formazione AI che cambia il lunedì mattina.</h3>
+              <p>
+                Programmi per ruolo per direzione, commerciali, tecnici e operations: pratici, costruiti sui vostri
+                processi e documenti, e misurati su ciò che le persone fanno dopo la sessione. Oltre 2.000 persone
+                formate in aula finora.
+              </p>
+              <a class="offer__link" href="#contact" data-topic="training">Pianifichiamo una formazione <span aria-hidden="true">→</span></a>
+            </li>
+            <li class="offer reveal">
+              <p class="offer__kind">Talk e workshop</p>
+              <h3>Keynote, panel e workshop pratici.</h3>
+              <p>
+                Per conferenze, associazioni e offsite del management: adozione dell'AI, AI nell'industria e
+                nell'energia, i dati come asset operativo. In italiano, inglese o spagnolo.
+              </p>
+              <a class="offer__link" href="#contact" data-topic="speaking">Verifica la disponibilità <span aria-hidden="true">→</span></a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 07 CHI SONO ───────────────────────── -->
+      <section class="section section--about" id="about" aria-labelledby="about-title">
+        <div class="container about">
+          <figure class="about__portrait">
+            <picture>
+              <source type="image/avif" srcset="/images/portrait-480.avif 480w, /images/portrait-960.avif 960w" sizes="(min-width: 60rem) 34vw, 90vw" />
+              <img src="/images/portrait-480.webp" srcset="/images/portrait-480.webp 480w, /images/portrait-960.webp 960w" sizes="(min-width: 60rem) 34vw, 90vw" width="480" height="669" loading="lazy" alt="Ritratto di Riccardo Malabarba" />
+            </picture>
+            <figcaption>R. Malabarba — Milano</figcaption>
+          </figure>
+
+          <div class="about__text">
+            <p class="section-label"><span>§07</span><span>Chi sono</span></p>
+            <h2 class="section-title" id="about-title">Ingegnere per formazione. Leader di dati e AI per mestiere.</h2>
+            <p class="about__lead">
+              Ho iniziato dal lato fisico: sistemi energetici, impianti e anelli di controllo. Nell'ultimo decennio ho
+              guidato dati e AI in un grande gruppo di servizi industriali, costruendo i team, le piattaforme e le
+              abitudini che fanno attecchire l'AI: oltre 2.000 colleghi formati sull'AI, in presenza, dal management
+              alle operations.
+            </p>
+            <p>
+              In Veolia sono passato dallo scrivere modelli di ottimizzazione per impianti energetici a guidare dati e
+              AI, con un team di oltre dieci persone a riporto del CIO. Ho definito la roadmap di AI e dati, guidato
+              progetti AI trasversali con le funzioni di business, portato lo stack dati in cloud e introdotto una
+              governance che supera gli audit.
+            </p>
+
+            <dl class="stats">
+              <div class="stat reveal">
+                <dt>Persone formate sull'AI in presenza, dal management alle operations</dt>
+                <dd><span data-count="2000">2.000</span>+</dd>
+              </div>
+              <div class="stat reveal">
+                <dt>Professionisti di dati e AI assunti e guidati</dt>
+                <dd><span data-count="10">10</span>+</dd>
+              </div>
+              <div class="stat reveal">
+                <dt>Siti industriali che usano uno strumento AI che ho sviluppato, in Italia e all'estero</dt>
+                <dd><span data-count="15">15</span>+</dd>
+              </div>
+              <div class="stat reveal">
+                <dt>Risparmio energetico medio ottenuto con quello strumento</dt>
+                <dd>−<span data-count="12">12</span>%</dd>
+              </div>
+            </dl>
+
+            <dl class="creds">
+              <div>
+                <dt>Studi</dt>
+                <dd>Laurea magistrale e triennale in Ingegneria Energetica, Politecnico di Milano — entrambe con lode. Exchange alla DTU, Copenaghen.</dd>
+              </div>
+              <div>
+                <dt>Certificazioni</dt>
+                <dd>Esperto in Gestione dell'Energia (EGE, UNI CEI 11339) · PRINCE2® Foundation</dd>
+              </div>
+              <div>
+                <dt>Master</dt>
+                <dd>Big Data &amp; Business Analytics (24 Ore Business School) · Product Management (Talent Garden)</dd>
+              </div>
+              <div>
+                <dt>Lingue</dt>
+                <dd>Italiano · Inglese · Spagnolo</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 08 FAQ ───────────────────────── -->
+      <section class="section section--faq" id="faq" aria-labelledby="faq-title">
+        <div class="container faq">
+          <div>
+            <p class="section-label"><span>§08</span><span>Domande frequenti</span></p>
+            <h2 class="section-title" id="faq-title">Le domande che sento per prime.</h2>
+          </div>
+
+          <div class="faq__list">
+            <details class="faq__item" name="faq">
+              <summary>Da dove partiamo?</summary>
+              <p>
+                Di solito da una breve analisi di due o tre processi e da una sessione con la direzione. In poche
+                settimane avete una lista di casi d'uso in ordine di priorità, un piano di formazione e una baseline su
+                cui misurare.
+              </p>
+            </details>
+            <details class="faq__item" name="faq">
+              <summary>Servono prima dati perfetti?</summary>
+              <p>
+                No. Bisogna sapere quali dati contano per i primi casi d'uso, e quanto sono affidabili. Molti casi d'uso
+                di valore funzionano su documenti, email e dati CRM che avete già.
+              </p>
+            </details>
+            <details class="faq__item" name="faq">
+              <summary>Possiamo partire solo dalla formazione?</summary>
+              <p>
+                Sì, ed è spesso il primo passo migliore. Una buona formazione crea domanda nei team e fa emergere i casi
+                d'uso da sperimentare, direttamente dalle persone che fanno il lavoro.
+              </p>
+            </details>
+            <details class="faq__item" name="faq">
+              <summary>Funziona con il nostro ERP, il CRM e il team IT?</summary>
+              <p>
+                È proprio questo il punto. Lavoro con il vostro IT e con i fornitori che avete già, perché l'AI sia
+                integrata nei sistemi e nelle regole di sicurezza, non appoggiata di fianco.
+              </p>
+            </details>
+            <details class="faq__item" name="faq">
+              <summary>Come si misurano i risultati?</summary>
+              <p>
+                Prima di ogni pilota concordiamo una baseline: tempo per rispondere a una gara, ore di lavoro
+                amministrativo a settimana, tempi di risposta, tassi di adozione. I risultati si misurano su quella, non
+                su una demo.
+              </p>
+            </details>
+            <details class="faq__item" name="faq">
+              <summary>Perché un ingegnere per l'adozione dell'AI?</summary>
+              <p>
+                Le aziende industriali vivono di processi fisici, sicurezza e affidabilità. Conoscere l'impianto quanto
+                il modello rende più facile portare operations, ingegneria e IT allo stesso tavolo, e tenere l'AI
+                ancorata a ciò che l'azienda fa davvero.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 09 CONTATTI ───────────────────────── -->
+      <section class="section section--contact" id="contact" aria-labelledby="contact-title">
+        <div class="container contact">
+          <div class="contact__intro">
+            <p class="section-label section-label--dark"><span>§09</span><span>Contatti</span></p>
+            <h2 class="contact__title" id="contact-title">A che punto è la vostra azienda con l'AI?</h2>
+            <p>
+              Selezionate ciò che vale per voi e scrivetemi cosa volete cambiare. Rispondo personalmente, di solito
+              entro pochi giorni lavorativi.
+            </p>
+            <p class="contact__alt">
+              Preferite LinkedIn?
+              <a href="https://www.linkedin.com/in/rmalabarba" target="_blank" rel="noopener">Scrivetemi lì<span class="visually-hidden"> (si apre in una nuova scheda)</span> ↗</a>
+            </p>
+          </div>
+
+          <form class="form" data-contact-form method="post" aria-labelledby="contact-title">
+            <fieldset class="form__topics">
+              <legend>Di cosa si tratta?</legend>
+              <div class="chips">
+                <input type="radio" id="topic-advisory" name="topic" value="Consulenza" checked />
+                <label for="topic-advisory">Consulenza</label>
+                <input type="radio" id="topic-training" name="topic" value="Formazione" />
+                <label for="topic-training">Formazione</label>
+                <input type="radio" id="topic-speaking" name="topic" value="Talk o workshop" />
+                <label for="topic-speaking">Talk o workshop</label>
+                <input type="radio" id="topic-other" name="topic" value="Altro" />
+                <label for="topic-other">Altro</label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form__topics">
+              <legend>A che punto siete? <span class="field__opt">(selezionate tutto ciò che vale)</span></legend>
+              <div class="chips chips--check">
+                <input type="checkbox" id="st-tools" name="status" value="Usiamo ChatGPT, Copilot o Claude" />
+                <label for="st-tools">Usiamo ChatGPT, Copilot o Claude</label>
+                <input type="checkbox" id="st-training" name="status" value="Abbiamo fatto un po' di formazione AI" />
+                <label for="st-training">Abbiamo fatto un po' di formazione AI</label>
+                <input type="checkbox" id="st-owner" name="status" value="Abbiamo un responsabile o un team AI" />
+                <label for="st-owner">Abbiamo un responsabile o un team AI</label>
+                <input type="checkbox" id="st-pilots" name="status" value="Abbiamo progetti pilota AI in corso" />
+                <label for="st-pilots">Abbiamo progetti pilota AI in corso</label>
+                <input type="checkbox" id="st-data" name="status" value="I dati di CRM/ERP sono in buono stato" />
+                <label for="st-data">I dati di CRM/ERP sono in buono stato</label>
+              </div>
+            </fieldset>
+
+            <div class="form__row">
+              <div class="field">
+                <label for="f-name">Nome <span aria-hidden="true">*</span></label>
+                <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" data-error="f-name-error" />
+                <p class="field__error" id="f-name-error">Errore: inserite il vostro nome.</p>
+              </div>
+              <div class="field">
+                <label for="f-email">Email di lavoro <span aria-hidden="true">*</span></label>
+                <input id="f-email" name="email" type="email" autocomplete="email" required autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="200" data-error="f-email-error" />
+                <p class="field__error" id="f-email-error">Errore: inserite un indirizzo email nel formato nome@azienda.it.</p>
+              </div>
+            </div>
+            <div class="form__row">
+              <div class="field">
+                <label for="f-company">Azienda <span class="field__opt">(facoltativo)</span></label>
+                <input id="f-company" name="company" type="text" autocomplete="organization" maxlength="120" />
+              </div>
+              <div class="field">
+                <label for="f-role">Ruolo <span class="field__opt">(facoltativo)</span></label>
+                <input id="f-role" name="role" type="text" autocomplete="organization-title" maxlength="120" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-message">Cosa vorreste cambiare? <span aria-hidden="true">*</span></label>
+              <textarea id="f-message" name="message" rows="5" required minlength="10" maxlength="4000" data-error="f-message-error"></textarea>
+              <p class="field__error" id="f-message-error">Errore: scrivete un breve messaggio, di almeno 10 caratteri.</p>
+            </div>
+
+            <input type="hidden" name="language" value="Italiano" />
+
+            <!-- Honeypot for spam bots (Formspree drops submissions that fill it). -->
+            <div class="form__hp" aria-hidden="true">
+              <label for="f-gotcha">Lasciare vuoto</label>
+              <input id="f-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form__foot">
+              <button class="button button--signal" type="submit">Invia messaggio <span aria-hidden="true">→</span></button>
+              <p class="form__status" role="status" data-form-status></p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p class="site-footer__name">Riccardo Malabarba</p>
+        <p>Adozione dell'AI per industria ed energia · Milano</p>
+        <p>
+          <a href="https://www.linkedin.com/in/rmalabarba" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (si apre in una nuova scheda)</span> ↗</a>
+        </p>
+        <p class="site-footer__copy">© <span data-year>2026</span></p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
