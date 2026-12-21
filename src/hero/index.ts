@@ -88,6 +88,33 @@ export function initHero(): void {
     });
   };
 
+  /** Wide screens: the canvas area right of the headline and clear of the header and HUD. */
+  const freeArea = () => {
+    const box = canvas.getBoundingClientRect();
+    const range = document.createRange();
+    let textRight = 0;
+    hero.querySelectorAll(".eyebrow, .hero__title, .hero__lead").forEach((el) => {
+      range.selectNodeContents(el);
+      textRight = Math.max(textRight, range.getBoundingClientRect().right);
+    });
+    const header = document.querySelector("[data-header]")?.getBoundingClientRect().height ?? 64;
+    const left = textRight + 40 - box.left;
+    const top = header + 12;
+    const edge = (el: Element | null) => {
+      const r = el?.getBoundingClientRect();
+      return r && r.width ? r : null;
+    };
+    const tr = edge(hero.querySelector(".hud--tr"));
+    const br = edge(hero.querySelector(".hud--br"));
+    const trRight = (tr ? tr.left - 16 : box.right - 16) - box.left;
+    // Either stop above the bottom-right readout, or stay left of it: keep whichever leaves more room.
+    const candidates = [{ left, top, right: trRight, bottom: (br ? br.top - 12 : box.bottom - 24) - box.top }];
+    if (br) candidates.push({ left, top, right: Math.min(trRight, br.left - 16 - box.left), bottom: box.height - 24 });
+    const room = (a: { left: number; top: number; right: number; bottom: number }) =>
+      Math.min((a.right - a.left) / 4.6, (a.bottom - a.top) / 3.6); // the graph is about 4.6 × 3.6 units
+    return candidates.reduce((best, a) => (room(a) > room(best) ? a : best));
+  };
+
   const measure = () => {
     queued = false;
     const rect = hero.getBoundingClientRect();
@@ -117,7 +144,7 @@ export function initHero(): void {
   // Load three.js after first paint so the headline (the LCP element) is never blocked.
   const boot = async () => {
     const { createOrgGraph } = await import("./org-graph");
-    graph = createOrgGraph(canvas, { animate: !reduceMotion, onFrame });
+    graph = createOrgGraph(canvas, { animate: !reduceMotion, onFrame, area: freeArea });
     graph.setProgress(progress);
     hero.dataset.ready = "";
   };
