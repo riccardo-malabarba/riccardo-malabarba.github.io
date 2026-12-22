@@ -1,4 +1,4 @@
-import{W as Ee,S as Me,P as Fe,V as G,C as Q,a as fe,A as ze,b as ke,L as Ce,B as pe,c as A}from"./three-Cj9wbpvG.js";import{N as R,n as H,E as ee,l as Be,a as de,b as ve,c as Oe}from"./main-CGeLzWTA.js";const he=760,Z=14,me=280,ge=`
+import{W as Ee,S as Me,P as Fe,V as G,C as Q,a as fe,A as ze,b as ke,L as Ce,B as pe,c as A}from"./three-Cj9wbpvG.js";import{N as R,n as H,E as ee,l as Be,a as de,b as ve,c as Oe}from"./main-D-clIqMl.js";const he=760,Z=14,me=280,ge=`
   uniform vec3 uNodes[${R.length}];
 
   vec3 node(float i) {
