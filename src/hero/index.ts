@@ -47,11 +47,14 @@ export function initHero(): void {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-hero-canvas]");
   if (!hero || !canvas) return;
 
-  const count = hero.querySelector<HTMLElement>("[data-hud-count]");
-  const mode = hero.querySelector<HTMLElement>("[data-hud-mode]");
-  const literacy = hero.querySelector<HTMLElement>("[data-hud-literacy]");
+  // Each readout exists twice: the corner HUD (wide screens) and the strip under the text (phones).
+  const count = [...hero.querySelectorAll<HTMLElement>("[data-hud-count]")];
+  const mode = [...hero.querySelectorAll<HTMLElement>("[data-hud-mode]")];
+  const literacy = [...hero.querySelectorAll<HTMLElement>("[data-hud-literacy]")];
+  const show = (els: HTMLElement[], text: string) => els.forEach((el) => (el.textContent = text));
   const labelLayer = hero.querySelector<HTMLElement>("[data-hero-labels]");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const touch = matchMedia("(pointer: coarse)").matches;
 
   const labelEls = NODES.map(({ name, kind }) => {
     const el = document.createElement("span");
@@ -72,11 +75,11 @@ export function initHero(): void {
     let connected = 0;
     for (let i = 0; i < EDGE_COUNT; i++) if (p >= edgeOnAt(i)) connected++;
     const c = `${connected}/${EDGE_COUNT}`;
-    if (count && c !== lastCount) count.textContent = lastCount = c;
+    if (c !== lastCount) show(count, (lastCount = c));
     const m = TEXT.modes[connected === 0 ? 0 : connected === EDGE_COUNT ? 2 : 1];
-    if (mode && m !== lastMode) mode.textContent = lastMode = m;
+    if (m !== lastMode) show(mode, (lastMode = m));
     const l = `${Math.round(literacyAt(p) * 100)}%`;
-    if (literacy && l !== lastLiteracy) literacy.textContent = lastLiteracy = l;
+    if (l !== lastLiteracy) show(literacy, (lastLiteracy = l));
   };
 
   const onFrame = ({ progress: p, labels }: FrameInfo) => {
@@ -125,7 +128,11 @@ export function initHero(): void {
     queued = false;
     const rect = hero.getBoundingClientRect();
     const range = rect.height - window.innerHeight;
-    progress = range > 0 ? clamp01(-rect.top / (range * 0.8)) : 0;
+    // Touch screens: the first swipe slides the browser's address bar away, which moves the whole page up.
+    // Hold the scene still until it is gone (~56 px in Chrome on Android), so nothing changes while the page
+    // moves, and the new window height lands while progress is still 0.
+    const hold = touch ? Math.min(72, range * 0.1) : 0;
+    progress = range > 0 ? clamp01((-rect.top - hold) / (range * 0.8 - hold)) : 0;
     hero.style.setProperty("--p", progress.toFixed(4));
     if (graph) graph.setProgress(progress);
     else renderHud(progress);

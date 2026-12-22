@@ -669,6 +669,60 @@ p {
   opacity: clamp(0, calc((var(--p) - 0.42) * 5), 1);
 }
 
+/* The scroll hint and, on phones, the readout strip share one cell: one fades out as the other fades in. */
+.hero__foot {
+  display: grid;
+  align-items: end;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.hero__readout {
+  display: none;
+}
+
+/* Phones and tablets: the corner readouts have no room, so state, AI-literate and handoffs sit under the text. */
+@media (max-width: 59.99rem) {
+  .hero__readout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 0.8fr;
+    gap: 0.5rem 1rem;
+    max-width: 26rem;
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.02em;
+    color: var(--bone-2);
+    text-transform: uppercase;
+    opacity: clamp(0, calc((var(--p) - 0.06) * 10), 1);
+
+    p {
+      display: grid;
+      gap: 0.2rem;
+      white-space: nowrap;
+    }
+
+    span:last-child {
+      color: var(--bone);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud__bar {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+  }
+
+  .js .hero__scroll {
+    opacity: clamp(0, calc(1 - var(--p) * 14), 1);
+  }
+
+  .hud--tr {
+    display: none;
+  }
+}
+
 .hero__scroll {
   display: flex;
   align-items: center;
