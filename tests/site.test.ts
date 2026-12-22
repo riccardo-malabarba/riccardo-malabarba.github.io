@@ -149,4 +149,13 @@ describe("hero graph", () => {
     expect(literacyAt(0)).toBe(0);
     expect(literacyAt(1)).toBe(1);
   });
+
+  it("lands each system before its first link starts", async () => {
+    const { NODES, EDGES, EDGE_START, EDGE_STEP, arrivalAt } = await import("../src/hero/graph-data");
+    NODES.forEach((n, i) => {
+      if (!n.start) return;
+      const first = EDGES.findIndex(([a, b]) => a === i || b === i);
+      expect(arrivalAt(i, EDGE_START + first * EDGE_STEP), n.name).toBe(1);
+    });
+  });
 });

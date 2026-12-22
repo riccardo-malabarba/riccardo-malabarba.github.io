@@ -70,16 +70,25 @@ export const EDGE_RAMP = 0.07;
 /** Progress at which link i is fully connected. */
 export const edgeOnAt = (i: number) => EDGE_START + i * EDGE_STEP + EDGE_RAMP;
 
-const smooth = (t: number) => {
+/** Smootherstep: zero speed and zero acceleration at both ends, so a descent never snaps. */
+const glide = (t: number) => {
   const x = Math.min(1, Math.max(0, t));
-  return x * x * (3 - 2 * x);
+  return x * x * x * (x * (6 * x - 15) + 10);
 };
 
-/** How far system i has come down into place at a given progress, 0–1 (teams: always 1). */
+/**
+ * How far system i has come down into place at a given progress, 0–1 (teams: always 1).
+ * Each descent spans 0.22 of the scroll (CRM 0.02–0.24, PLM 0.05–0.27, ERP 0.08–0.30): on a phone the
+ * systems then move at about the speed of the finger instead of dropping twice as fast. Each one has
+ * landed before its first link starts.
+ */
+export const ARRIVAL_START = 0.02;
+export const ARRIVAL_STAGGER = 0.03;
+export const ARRIVAL_SPAN = 0.22;
 export const arrivalAt = (i: number, p: number) => {
   if (!NODES[i].start) return 1;
   const order = NODES.slice(0, i).filter((n) => n.start).length;
-  return smooth((p - 0.02 - order * 0.035) / 0.14);
+  return glide((p - ARRIVAL_START - order * ARRIVAL_STAGGER) / ARRIVAL_SPAN);
 };
 
 /** Position of node i at a given progress. */
